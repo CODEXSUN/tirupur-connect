@@ -1,16 +1,15 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type FormEvent, type MouseEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowLeftIcon,
   ArrowRightIcon,
   BadgeCheckIcon,
-  BoxIcon,
   CheckIcon,
   Globe2Icon,
   HandshakeIcon,
   MailIcon,
+  MapPinIcon,
   MenuIcon,
-  PackageCheckIcon,
+  SendIcon,
   ShieldCheckIcon,
   SparklesIcon,
   StarIcon,
@@ -20,170 +19,72 @@ import {
 import "./styles/reference.css";
 
 const railLinks = [
-  ["01", "Home", "#home"],
-  ["02", "Marketplace", "#marketplace"],
-  ["03", "Suppliers", "#suppliers"],
-  ["04", "Buy requirements", "#requirements"],
-  ["05", "Events", "#events"],
-  ["06", "Why Tirupur", "#why-tirupur"],
-  ["07", "Insights", "#insights"],
-  ["08", "Contact", "#contact"]
+  ["Home", "home"],
+  ["Marketplace", "marketplace"],
+  ["Suppliers", "suppliers"],
+  ["Buy requirements", "requirements"],
+  ["Events", "events"],
+  ["Why Tirupur", "why-tirupur"],
+  ["Insights", "insights"],
+  ["Contact", "contact"]
 ] as const;
 
-const enquiries = [
-  {
-    city: "Berlin, Germany",
-    title: "24,000 GOTS organic cotton T-shirts",
-    note: "Delivery: November",
-    tag: "Bulk Order"
-  },
-  {
-    city: "Dubai, UAE",
-    title: "8,500 premium corporate polo shirts",
-    note: "Quotes close in 4 days",
-    tag: "Corporate"
-  },
-  {
-    city: "Stockholm, Sweden",
-    title: "Sustainable knitted basics for retail",
-    note: "Private label · EU",
-    tag: "Private Label"
-  },
-  {
-    city: "Melbourne, Australia",
-    title: "12,000-piece kidswear collection",
-    note: "Sampling: October",
-    tag: "Kidswear"
-  }
-];
+const sectionIds = new Set<string>(railLinks.map(([, id]) => id));
 
-const categories = [
-  {
-    name: "T-Shirts\n& Polos",
-    count: "24,800+ Products",
-    image: "/images/categories/tshirts-polos.jpg"
-  },
-  {
-    name: "Kids &\nBabywear",
-    count: "13,200+ Products",
-    image: "/images/categories/kids-babywear.jpg"
-  },
-  {
-    name: "Activewear",
-    count: "9,800+ Products",
-    image: "/images/categories/activewear.jpg"
-  },
-  {
-    name: "GOTS\nFactories",
-    count: "1,250+ Partners",
-    image: "/images/categories/knitted-fabrics.jpg"
-  }
-];
-
-const processSteps = [
-  {
-    icon: BoxIcon,
-    number: "01",
-    title: "Post Requirement",
-    copy: "Share your product, quantity and delivery needs."
-  },
-  {
-    icon: HandshakeIcon,
-    number: "02",
-    title: "Get Matched",
-    copy: "We connect you with verified manufacturers that fit."
-  },
-  {
-    icon: UsersIcon,
-    number: "03",
-    title: "Compare & Collaborate",
-    copy: "Compare quotes, samples and capabilities in one workspace."
-  },
-  {
-    icon: PackageCheckIcon,
-    number: "04",
-    title: "Build & Grow",
-    copy: "Track orders, build trust and grow long-term together."
-  }
+const marketplaceCategories = [
+  { name: "T-Shirts & Polos", count: "24,800 products", image: "/images/categories/tshirts-polos.jpg", tag: "Everyday essentials" },
+  { name: "Kids & Babywear", count: "13,200 products", image: "/images/categories/kids-babywear.jpg", tag: "Soft, safe, scalable" },
+  { name: "Performance Activewear", count: "9,800 products", image: "/images/categories/activewear.jpg", tag: "Technical knitwear" },
+  { name: "Responsible Factories", count: "1,250 partners", image: "/images/categories/knitted-fabrics.jpg", tag: "Certified production" }
 ];
 
 const suppliers = [
-  {
-    initials: "AK",
-    name: "Aadhira Knits",
-    description: "Organic cotton & sustainable basics",
-    score: "4.9",
-    markets: "EU · UK · USA",
-    className: "blue",
-    certificates: ["GOTS", "SEDEX", "OEKO-TEX"]
-  },
-  {
-    initials: "KA",
-    name: "Kongu Activewear",
-    description: "Performance knits & athleisure",
-    score: "4.8",
-    markets: "USA · UAE · AUS",
-    className: "violet",
-    certificates: ["GRS", "WRAP", "ISO"]
-  },
-  {
-    initials: "NT",
-    name: "Noyyal Textiles",
-    description: "Kidswear, babywear & sleepwear",
-    score: "4.9",
-    markets: "EU · AUS · CA",
-    className: "sand",
-    certificates: ["BSCI", "OEKO-TEX", "GOTS"]
-  }
+  { initials: "AK", name: "Aadhira Knits", place: "Tirupur, India", focus: "Organic cotton essentials and private-label jersey", rating: "4.9", tone: "blue", credentials: ["GOTS", "SEDEX", "OEKO-TEX"] },
+  { initials: "KA", name: "Kongu Activewear", place: "Tirupur, India", focus: "Performance knits, athleisure and seamless layers", rating: "4.8", tone: "violet", credentials: ["GRS", "WRAP", "ISO"] },
+  { initials: "NT", name: "Noyyal Textiles", place: "Tirupur, India", focus: "Kidswear, babywear and family sleepwear", rating: "4.9", tone: "sand", credentials: ["BSCI", "GOTS", "OEKO-TEX"] }
+];
+
+const requirements = [
+  { market: "Berlin, Germany", title: "24,000 GOTS organic cotton T-shirts", volume: "24,000 units", deadline: "Quotes close 14 Nov", tag: "Bulk programme" },
+  { market: "Dubai, UAE", title: "Premium corporate polo shirts", volume: "8,500 units", deadline: "Quotes close in 4 days", tag: "Corporate" },
+  { market: "Stockholm, Sweden", title: "Sustainable knitted basics for retail", volume: "Seasonal programme", deadline: "Sampling in December", tag: "Private label" },
+  { market: "Melbourne, Australia", title: "A 12,000-piece kidswear collection", volume: "12,000 units", deadline: "Delivery: February", tag: "Kidswear" }
 ];
 
 const events = [
-  {
-    day: "18",
-    month: "Sep",
-    type: "Buyer–Seller Meet",
-    title: "Global Sourcing Summit 2026",
-    place: "Tirupur Exporters’ Association",
-    people: "430 attending"
-  },
-  {
-    day: "03",
-    month: "Oct",
-    type: "Knowledge Forum",
-    title: "Sustainable Knitwear: From Fibre to Fashion",
-    place: "Virtual + Tirupur",
-    people: "260 attending"
-  },
-  {
-    day: "21",
-    month: "Nov",
-    type: "Factory Showcase",
-    title: "Innovation Trail: Smart Factories",
-    place: "Tirupur Industrial Cluster",
-    people: "180 attending"
-  }
+  { date: "18", month: "Sep", type: "Buyer-Seller Meet", title: "Global Sourcing Summit 2026", detail: "Tirupur Exporters Association", attendance: "430 attending" },
+  { date: "03", month: "Oct", type: "Knowledge Forum", title: "Sustainable Knitwear: Fibre to Fashion", detail: "Virtual and Tirupur", attendance: "260 attending" },
+  { date: "21", month: "Nov", type: "Factory Showcase", title: "Innovation Trail: Smart Factories", detail: "Tirupur Industrial Cluster", attendance: "180 attending" }
 ];
 
-function ArrowLink({ children, href }: { children: React.ReactNode; href: string }) {
-  return (
-    <a className="tc2-arrow-link" href={href}>
-      {children} <ArrowRightIcon aria-hidden="true" size={15} />
-    </a>
-  );
-}
+const proofPoints = [
+  [ShieldCheckIcon, "Verified businesses", "Background screened"],
+  [BadgeCheckIcon, "Protected enquiries", "Private by design"],
+  [Globe2Icon, "50+ global markets", "Connected worldwide"],
+  [HandshakeIcon, "Built for repeat trade", "Trust over transactions"]
+] as const;
 
-function Eyebrow({ children }: { children: React.ReactNode }) {
+const heroMessages = [
+  "Sourcing made transparent. Partnerships built on trust. Find verified knitwear manufacturers in Tirupur, India.",
+  "Meet export-ready partners, compare capabilities, and move from enquiry to collaboration with clarity.",
+  "Explore a trusted network designed for faster sourcing decisions and longer-lasting business relationships."
+] as const;
+
+const heroMetrics = [
+  { value: "600K+", label: "verified manufacturers" },
+  { value: "20K+", label: "products in the marketplace" },
+  { value: "50+", label: "global markets connected" }
+] as const;
+
+function Eyebrow({ children }: { children: string }) {
   return <p className="tc2-eyebrow"><span />{children}</p>;
 }
 
-function Brand({ dark = false }: { dark?: boolean }) {
+function Brand() {
   return (
-    <Link className={`tc2-brand${dark ? " tc2-brand-dark" : ""}`} to="/">
-      <span className="tc2-brand-mark">TC</span>
-      <span>
-        <strong>Tirupur Connect</strong>
-        <small>Global Knitwear Network</small>
-      </span>
+    <Link className="tc2-brand" to="/">
+      <span>TC</span>
+      <strong>Tirupur<br />Connect</strong>
     </Link>
   );
 }
@@ -191,263 +92,192 @@ function Brand({ dark = false }: { dark?: boolean }) {
 export function PublicMarketplace() {
   const [railOpen, setRailOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("home");
+  const [newsletterStatus, setNewsletterStatus] = useState<"idle" | "sent">("idle");
+  const [heroMessageIndex, setHeroMessageIndex] = useState(0);
+  const activeHeroMetric = heroMetrics[heroMessageIndex] ?? heroMetrics[0];
+
+  function goToSection(id: string) {
+    setActiveSection(id);
+    setRailOpen(false);
+    if (window.location.hash !== `#${id}`) window.history.pushState(null, "", `#${id}`);
+    document.getElementById(id)?.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "start"
+    });
+  }
+
+  function handleInternalLink(event: MouseEvent<HTMLDivElement>) {
+    const target = event.target as HTMLElement;
+    const anchor = target.closest<HTMLAnchorElement>('a[href^="#"]');
+    const id = anchor?.getAttribute("href")?.slice(1);
+    if (!id || !sectionIds.has(id)) return;
+    event.preventDefault();
+    goToSection(id);
+  }
+
+  function subscribe(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setNewsletterStatus("sent");
+  }
 
   useEffect(() => {
-    const sectionIds = railLinks.map(([, , href]) => href.slice(1));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(
+      () => setHeroMessageIndex((current) => (current + 1) % heroMessages.length),
+      5600
+    );
+    return () => window.clearInterval(timer);
+  }, []);
+
+  useEffect(() => {
+    const sectionElements = railLinks
+      .map(([, id]) => document.getElementById(id))
+      .filter((section): section is HTMLElement => section !== null);
 
     function syncActiveSection() {
-      const sections = sectionIds
-        .map((id) => document.getElementById(id))
-        .filter((section): section is HTMLElement => section !== null)
-        .map((section) => ({
-          id: section.id,
-          top: section.getBoundingClientRect().top + window.scrollY
-        }))
-        .sort((left, right) => left.top - right.top);
       const focusLine = window.scrollY + window.innerHeight * 0.38;
-      const atPageEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      let current = sections[0]?.id ?? "home";
-
-      for (const section of sections) {
-        if (section.top <= focusLine) current = section.id;
+      let current = "home";
+      for (const section of sectionElements) {
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        if (top <= focusLine) current = section.id;
       }
-      if (atPageEnd) current = "contact";
-      setActiveSection(current);
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) current = "contact";
+      setActiveSection((previous) => previous === current ? previous : current);
     }
 
     syncActiveSection();
+    function handleHashChange() {
+      const id = window.location.hash.slice(1);
+      if (!sectionIds.has(id)) return;
+      setActiveSection(id);
+      document.getElementById(id)?.scrollIntoView({ block: "start" });
+    }
+
+    requestAnimationFrame(handleHashChange);
     window.addEventListener("scroll", syncActiveSection, { passive: true });
     window.addEventListener("resize", syncActiveSection);
+    window.addEventListener("hashchange", handleHashChange);
     return () => {
       window.removeEventListener("scroll", syncActiveSection);
       window.removeEventListener("resize", syncActiveSection);
+      window.removeEventListener("hashchange", handleHashChange);
     };
   }, []);
 
   return (
-    <div className="tc-reference">
+    <div className="tc2-site" onClick={handleInternalLink}>
       <button
         aria-expanded={railOpen}
         aria-label={railOpen ? "Close navigation" : "Open navigation"}
-        className="tc2-mobile-rail-toggle"
+        className="tc2-mobile-toggle"
         onClick={() => setRailOpen((open) => !open)}
         type="button"
       >
         {railOpen ? <XIcon size={19} /> : <MenuIcon size={19} />}
       </button>
-      {railOpen && (
-        <button
-          aria-label="Close navigation"
-          className="tc2-rail-backdrop"
-          onClick={() => setRailOpen(false)}
-          type="button"
-        />
-      )}
-      <aside className={`tc2-rail${railOpen ? " is-open" : ""}`} aria-label="Primary navigation">
-        <Link className="tc2-rail-brand" onClick={() => setRailOpen(false)} to="/">
-          <span>TC</span>
-          <strong>Tirupur<br />Connect</strong>
-        </Link>
+      {railOpen && <button aria-label="Close navigation" className="tc2-rail-backdrop" onClick={() => setRailOpen(false)} type="button" />}
+
+      <aside className={`tc2-rail${railOpen ? " is-open" : ""}`} aria-label="Section navigation">
+        <Brand />
         <nav>
-          {railLinks.map(([number, label, href]) => {
-            const sectionId = href.slice(1);
-            return (
+          {railLinks.map(([label, id]) => (
             <a
-              aria-current={activeSection === sectionId ? "location" : undefined}
-              className={activeSection === sectionId ? "is-active" : ""}
-              href={href}
-              key={number}
-              onClick={(event) => {
-                event.preventDefault();
-                setActiveSection(sectionId);
-                setRailOpen(false);
-                document.getElementById(sectionId)?.scrollIntoView({
-                  behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
-                  block: "start"
-                });
-              }}
+              aria-current={activeSection === id ? "location" : undefined}
+              className={activeSection === id ? "is-active" : ""}
+              href={`#${id}`}
+              key={id}
             >
-              <span>{number}</span>
               {label}
             </a>
-            );
-          })}
+          ))}
         </nav>
         <div className="tc2-rail-actions">
-          <Link onClick={() => setRailOpen(false)} to="/join">Join free <ArrowRightIcon size={13} /></Link>
-          <Link onClick={() => setRailOpen(false)} to="/login">Sign in</Link>
+          <Link to="/join">Join free <ArrowRightIcon size={13} /></Link>
+          <Link to="/login">Sign in</Link>
         </div>
-        <p className="tc2-rail-note">
-          Connecting<br />global<br />knitwear<br />ecosystem
-        </p>
-        <SparklesIcon className="tc2-rail-spark" aria-hidden="true" size={24} />
+        <p>Connecting<br />global knitwear<br />ecosystem</p>
+        <SparklesIcon aria-hidden="true" size={24} />
       </aside>
 
-      <div className="tc2-page">
-        <section className="tc2-hero" id="home">
-          <div className="tc2-hero-copy">
-            <Eyebrow>The world’s trusted knitwear marketplace</Eyebrow>
-            <h1>
-              <span>Global Connections.</span>
-              <span>Real Manufacturers.</span>
-              <em>Lasting Partnerships.</em>
-            </h1>
-            <p>Sourcing made transparent. Partnerships built on trust.<br />Grow your business with verified knitwear manufacturers<br />from Tirupur, India.</p>
-            <div className="tc2-hero-actions">
-              <a className="tc2-button tc2-button-dark" href="#marketplace">Explore Marketplace <ArrowRightIcon size={15} /></a>
-              <a className="tc2-button tc2-button-light" href="#requirements">Post a Requirement</a>
+      <main className="tc2-page">
+        <section className="tc2-view tc2-home" id="home">
+          <div className="tc2-home-copy">
+            <Eyebrow>The world&apos;s trusted knitwear marketplace</Eyebrow>
+            <h1><span>Global Connections.</span><span>Real Manufacturers.</span><em>Lasting Partnerships.</em></h1>
+            <p aria-live="polite" className="tc2-hero-message" key={heroMessages[heroMessageIndex]}>{heroMessages[heroMessageIndex]}</p>
+            <div className="tc2-action-row">
+              <a className="tc2-button tc2-button-dark" href="#marketplace">Explore marketplace <ArrowRightIcon size={16} /></a>
+              <a className="tc2-button tc2-button-outline" href="#requirements">Post a requirement</a>
             </div>
           </div>
-
-          <div className="tc2-proof">
-            <div className="tc2-avatars" aria-hidden="true"><i>SK</i><i>JM</i><i>AR</i></div>
-            <p><strong>600K+</strong><span>Verified manufacturers</span></p>
+          <div className="tc2-home-stat"><div className="tc2-avatars"><i>SK</i><i>JM</i><i>AR</i></div><p aria-live="polite" className="tc2-home-metric" key={activeHeroMetric.value}><strong>{activeHeroMetric.value}</strong><span>{activeHeroMetric.label}</span></p></div>
+          <div className="tc2-proof-grid">
+            {proofPoints.map(([Icon, title, copy]) => <div key={title}><Icon size={19} /><p><strong>{title}</strong><span>{copy}</span></p></div>)}
           </div>
         </section>
 
-        <section className="tc2-trust-strip" aria-label="Marketplace trust indicators">
-          <div><ShieldCheckIcon /><p><strong>Verified Businesses</strong><span>Background verified</span></p></div>
-          <div><BadgeCheckIcon /><p><strong>Secure Enquiries</strong><span>100% protected</span></p></div>
-          <div><Globe2Icon /><p><strong>Global Reach</strong><span>50+ markets</span></p></div>
-          <div><HandshakeIcon /><p><strong>Trusted by Buyers</strong><span>Worldwide</span></p></div>
-        </section>
-
-        <section className="tc2-section tc2-market" id="requirements">
-          <div className="tc2-section-heading">
-            <Eyebrow>Live buyer enquiries</Eyebrow>
-            <ArrowLink href="#requirements">View all requirements</ArrowLink>
-          </div>
-          <div className="tc2-enquiry-grid">
-            {enquiries.map((enquiry) => (
-              <article className="tc2-enquiry-card" key={enquiry.city}>
-                <small>{enquiry.city}</small>
-                <h3>{enquiry.title}</h3>
-                <p>{enquiry.note}</p>
-                <span>{enquiry.tag}</span>
-                <button aria-label={`Open ${enquiry.title}`} type="button"><ArrowRightIcon size={16} /></button>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section className="tc2-section tc2-categories" id="marketplace">
-          <div className="tc2-section-heading">
-            <Eyebrow>Browse categories</Eyebrow>
-            <ArrowLink href="#marketplace">View all categories</ArrowLink>
-          </div>
+        <section className="tc2-view tc2-marketplace" id="marketplace">
+          <header className="tc2-view-heading"><Eyebrow>Explore the marketplace</Eyebrow><h2>Everything knitted.<br /><em>One global network.</em></h2><p>Discover categories, production capabilities, and the people behind the next great collection.</p></header>
           <div className="tc2-category-grid">
-            {categories.map((category) => (
-              <a className="tc2-category" href="#marketplace" key={category.name}>
+            {marketplaceCategories.map((category) => (
+              <a className="tc2-category-card" href="#suppliers" key={category.name}>
                 <img alt="" src={category.image} />
-                <span className="tc2-category-shade" />
-                <h3>{category.name.split("\n").map((line) => <span key={line}>{line}</span>)}</h3>
-                <small>{category.count}</small>
-                <i><ArrowRightIcon size={16} /></i>
+                <span className="tc2-card-shade" />
+                <small>{category.tag}</small><h3>{category.name}</h3><p>{category.count}</p><i><ArrowRightIcon size={17} /></i>
               </a>
             ))}
           </div>
         </section>
 
-        <section className="tc2-process" id="why-tirupur">
-          <div className="tc2-process-intro">
-            <Eyebrow>Built for real business</Eyebrow>
-            <h2>From requirement<br />to relationship.</h2>
-            <p>A transparent sourcing journey designed<br />for faster decisions and stronger partnerships.</p>
-          </div>
-          <div className="tc2-process-steps">
-            {processSteps.map(({ icon: Icon, ...step }) => (
-              <article key={step.number}>
-                <span className="tc2-process-icon"><Icon size={20} /></span>
-                <small>{step.number}</small>
-                <h3>{step.title}</h3>
-                <p>{step.copy}</p>
-              </article>
-            ))}
-          </div>
-          <div className="tc2-process-arrows"><button aria-label="Previous step" type="button"><ArrowLeftIcon size={15} /></button><button aria-label="Next step" type="button"><ArrowRightIcon size={15} /></button></div>
-        </section>
-
-        <section className="tc2-suppliers" id="suppliers">
-          <div className="tc2-supplier-intro">
-            <Eyebrow>Verified in Tirupur</Eyebrow>
-            <h2>Meet export-ready<br />manufacturers</h2>
-            <p>Capability-rich profiles help buyers shortlist with confidence before the first conversation.</p>
-            <ArrowLink href="#suppliers">View all suppliers</ArrowLink>
-          </div>
+        <section className="tc2-view tc2-suppliers-view" id="suppliers">
+          <header className="tc2-view-heading"><Eyebrow>Verified in Tirupur</Eyebrow><h2>Meet manufacturers<br />built to <em>deliver.</em></h2><p>Capability-rich profiles make it easier to shortlist the right production partner before the first conversation.</p></header>
           <div className="tc2-supplier-grid">
             {suppliers.map((supplier) => (
               <article className="tc2-supplier-card" key={supplier.name}>
-                <div className="tc2-supplier-top">
-                  <span className={`tc2-supplier-avatar ${supplier.className}`}>{supplier.initials}</span>
-                  <span className="tc2-verified"><CheckIcon size={10} /> Verified</span>
-                </div>
-                <h3>{supplier.name}</h3>
-                <p>{supplier.description}</p>
-                <div className="tc2-certificates">{supplier.certificates.map((certificate) => <span key={certificate}>{certificate}</span>)}</div>
-                <div className="tc2-supplier-meta"><strong><StarIcon fill="currentColor" size={12} /> {supplier.score}</strong><span>{supplier.markets}</span></div>
-                <a href="#suppliers">View profile <ArrowRightIcon size={15} /></a>
+                <div className="tc2-supplier-card-head"><span className={`tc2-supplier-initials ${supplier.tone}`}>{supplier.initials}</span><span className="tc2-verified"><CheckIcon size={10} /> Verified</span></div>
+                <h3>{supplier.name}</h3><p className="tc2-supplier-place"><MapPinIcon size={12} /> {supplier.place}</p><p className="tc2-supplier-focus">{supplier.focus}</p>
+                <div className="tc2-credentials">{supplier.credentials.map((credential) => <span key={credential}>{credential}</span>)}</div>
+                <div className="tc2-supplier-card-foot"><span><StarIcon fill="currentColor" size={12} /> {supplier.rating}</span><Link to="/join">View profile <ArrowRightIcon size={15} /></Link></div>
               </article>
             ))}
           </div>
-          <div className="tc2-carousel-arrows"><button aria-label="Previous suppliers" type="button"><ArrowLeftIcon size={16} /></button><button aria-label="Next suppliers" type="button"><ArrowRightIcon size={16} /></button></div>
+          <a className="tc2-text-link" href="#requirements">Have a production brief? Post a buyer requirement <ArrowRightIcon size={15} /></a>
         </section>
 
-        <section className="tc2-events" id="events">
-          <div className="tc2-events-intro">
-            <span>Upcoming events</span>
-            <h2>Business events that<br />move the industry</h2>
-            <ArrowLink href="#events">Explore all events</ArrowLink>
+        <section className="tc2-view tc2-requirements" id="requirements">
+          <header className="tc2-view-heading"><Eyebrow>Live buyer requirements</Eyebrow><h2>Real demand.<br /><em>Ready to match.</em></h2><p>Review current opportunities from verified buyers around the world and respond with confidence.</p></header>
+          <div className="tc2-requirement-grid">
+            {requirements.map((requirement) => (
+              <article className="tc2-requirement-card" key={requirement.market}>
+                <span>{requirement.market}</span><h3>{requirement.title}</h3><p>{requirement.volume}</p><small>{requirement.deadline}</small><div><b>{requirement.tag}</b><Link aria-label={`Respond to ${requirement.title}`} to="/join"><ArrowRightIcon size={17} /></Link></div>
+              </article>
+            ))}
           </div>
+          <Link className="tc2-button tc2-button-gold" to="/join">Create your buyer brief <ArrowRightIcon size={16} /></Link>
+        </section>
+
+        <section className="tc2-view tc2-events" id="events">
+          <header className="tc2-view-heading"><Eyebrow>Trade calendar</Eyebrow><h2>Business events<br />that move <em>industry.</em></h2><p>Meet buyers, share expertise, and build the relationships that make sourcing work better.</p></header>
           <div className="tc2-event-list">
-            {events.map((event) => (
-              <article key={event.day}>
-                <time><strong>{event.day}</strong><span>{event.month}</span></time>
-                <div>
-                  <small>{event.type}</small>
-                  <h3>{event.title}</h3>
-                  <p>{event.place}</p>
-                  <span><UsersIcon size={12} /> {event.people}</span>
-                  <button type="button">Register</button>
-                </div>
-              </article>
-            ))}
-          </div>
-          <form className="tc2-newsletter" id="insights" onSubmit={(event) => event.preventDefault()}>
-            <MailIcon size={18} />
-            <small>Newsletter</small>
-            <h2>Stay ahead with<br />insights & updates</h2>
-            <label><span className="tc2-sr-only">Your email</span><input aria-label="Your email" placeholder="Your email" type="email" /><button aria-label="Subscribe" type="submit"><ArrowRightIcon size={15} /></button></label>
-            <p>No spam. Unsubscribe anytime.</p>
-          </form>
-        </section>
-
-        <section className="tc2-final-cta">
-          <div>
-            <Eyebrow>Ready to grow beyond borders?</Eyebrow>
-            <h2>Your next great business<br />connection starts here.</h2>
-          </div>
-          <div>
-            <Link className="tc2-button tc2-button-gold" to="/join">Create Free Account <ArrowRightIcon size={15} /></Link>
-            <Link className="tc2-button tc2-button-outline" to="/login">Sign in to your portal <ArrowRightIcon size={15} /></Link>
+            {events.map((event) => <article key={event.date}><time><strong>{event.date}</strong><span>{event.month}</span></time><div><small>{event.type}</small><h3>{event.title}</h3><p>{event.detail}</p><span><UsersIcon size={13} /> {event.attendance}</span></div><Link to="/join">Register <ArrowRightIcon size={15} /></Link></article>)}
           </div>
         </section>
 
-        <footer className="tc2-footer" id="contact">
-          <div className="tc2-footer-about">
-            <Brand dark />
-            <p>Connecting Tirupur’s trusted knitwear<br />ecosystem with opportunity everywhere.</p>
-            <div><a aria-label="LinkedIn" href="#contact"><b>in</b></a><a aria-label="Instagram" href="#contact"><b>ig</b></a><a aria-label="Contact" href="mailto:hello@tirupurconnect.com"><MailIcon size={17} /></a></div>
-          </div>
-          <div className="tc2-footer-links">
-            <div><strong>Marketplace</strong><a href="#marketplace">Products</a><a href="#suppliers">Suppliers</a><a href="#requirements">Buy Requirements</a></div>
-            <div><strong>Company</strong><a href="#why-tirupur">About Us</a><a href="#why-tirupur">Why Tirupur</a><a href="#suppliers">Success Stories</a><a href="#contact">Careers</a></div>
-            <div><strong>Support</strong><a href="#contact">Help Centre</a><a href="#contact">Trust & Safety</a><a href="#contact">Contact Us</a></div>
-            <div><strong>Legal</strong><a href="#contact">Privacy Policy</a><a href="#contact">Terms of Service</a></div>
-          </div>
-          <SparklesIcon className="tc2-footer-star" size={28} />
-          <p className="tc2-copyright">© 2026 Tirupur Connect. All rights reserved.</p>
-        </footer>
-      </div>
+        <section className="tc2-view tc2-why" id="why-tirupur">
+          <div className="tc2-why-copy"><Eyebrow>Why Tirupur</Eyebrow><h2>Where knitwear<br />knows <em>no border.</em></h2><p>Tirupur brings decades of textile craft together with export-scale production, responsible manufacturing, and a powerful culture of collaboration.</p><Link className="tc2-button tc2-button-light" to="/join">Build your business profile <ArrowRightIcon size={16} /></Link></div>
+          <dl className="tc2-impact-grid"><div><dt>$6B</dt><dd>annual knitwear exports</dd></div><div><dt>600K+</dt><dd>people in the ecosystem</dd></div><div><dt>50+</dt><dd>international markets served</dd></div><div><dt>40 yrs</dt><dd>of export manufacturing depth</dd></div></dl>
+        </section>
+
+        <section className="tc2-view tc2-insights" id="insights">
+          <div className="tc2-insights-copy"><Eyebrow>Market intelligence</Eyebrow><h2>Stay in the<br /><em>right conversation.</em></h2><p>Practical sourcing insight, Tirupur news, and the trends shaping global knitwear procurement.</p><div className="tc2-insight-story"><span>Latest report</span><h3>The sourcing playbook for a more responsible season.</h3><a href="#contact">Read the journal <ArrowRightIcon size={15} /></a></div></div>
+          <form className="tc2-newsletter" onSubmit={subscribe}><MailIcon size={23} /><small>Weekly market note</small><h3>Fresh thinking,<br />delivered with intent.</h3><p>One useful dispatch for buyers and manufacturers. No noise.</p>{newsletterStatus === "sent" ? <strong className="tc2-newsletter-success"><CheckIcon size={15} /> You&apos;re on the list.</strong> : <label><span className="tc2-sr-only">Email address</span><input aria-label="Email address" placeholder="Your work email" required type="email" /><button aria-label="Subscribe" type="submit"><SendIcon size={16} /></button></label>}</form>
+        </section>
+
+        <section className="tc2-view tc2-contact" id="contact">
+          <div className="tc2-contact-top"><div><Eyebrow>Ready when you are</Eyebrow><h2>Your next great business<br />connection starts <em>here.</em></h2></div><div className="tc2-contact-actions"><Link className="tc2-button tc2-button-gold" to="/join">Create free account <ArrowRightIcon size={16} /></Link><Link className="tc2-button tc2-button-dark-outline" to="/login">Sign in to your portal <ArrowRightIcon size={16} /></Link></div></div>
+          <footer className="tc2-footer"><div><Brand /><p>Connecting Tirupur&apos;s trusted knitwear ecosystem with opportunity everywhere.</p><a className="tc2-email-link" href="mailto:hello@tirupurconnect.com">hello@tirupurconnect.com <ArrowRightIcon size={14} /></a></div><div className="tc2-footer-links"><div><strong>Marketplace</strong><a href="#marketplace">Explore categories</a><a href="#suppliers">Find suppliers</a><a href="#requirements">Buyer requirements</a></div><div><strong>Company</strong><a href="#why-tirupur">Why Tirupur</a><a href="#events">Events</a><a href="#insights">Insights</a></div><div><strong>Start trading</strong><Link to="/join">Join free</Link><Link to="/login">Sign in</Link><a href="mailto:hello@tirupurconnect.com">Contact us</a></div></div><p className="tc2-copyright">Copyright 2026 Tirupur Connect. Built for real business.</p><SparklesIcon aria-hidden="true" className="tc2-footer-spark" size={28} /></footer>
+        </section>
+      </main>
     </div>
   );
 }
