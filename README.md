@@ -44,6 +44,27 @@ npm run dev
 
 Default endpoints are API `http://127.0.0.1:7320` and Web `http://127.0.0.1:7330`.
 
+## Local Docker installation
+
+Tirupur Connect reuses the current CXApp-owned `cxapp-network`, `cxapp-mariadb`, and
+`cxapp-redis` resources. The installer reads protected MariaDB and Redis settings from
+`../cxapp/.container/deploy.env`; it never creates, recreates, stops, or removes those containers.
+
+From Git Bash in this repository, run:
+
+```sh
+bash setup.sh
+```
+
+Accept the detected CXApp defaults, choose the Tirupur Connect administrator credentials, and
+confirm the deployment. The installer creates only the Tirupur Connect database/user and the
+Tirupur Connect API/Web containers. To validate or update an existing installation:
+
+```sh
+bash update.sh --check
+bash update.sh
+```
+
 ## Verification
 
 ```sh

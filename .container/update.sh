@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 set -euo pipefail
 
 CONTAINER_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,11 +14,11 @@ usage() {
   cat <<'EOF'
 Usage: bash update.sh [--check] [--yes]
 
-Safely update an existing Trades Docker installation while preserving:
+Safely update an existing Tirupur Connect Docker installation while preserving:
 
   - root .env runtime settings and secrets
   - .container/deploy.env Docker topology and database credentials
-  - the existing MariaDB container, database, and named data volume
+  - the existing shared MariaDB and Redis containers
   - container names, network names, bind addresses, and host ports
 
 Before application replacement, the updater verifies the build and repository
@@ -131,7 +131,7 @@ require_file "$RUNTIME_ENV"
 require_file "$DEPLOY_ENV"
 require_file "$COMPOSE_FILE"
 
-for key in DB_NAME DB_USER DB_PASSWORD JWT_SECRET INITIAL_ADMIN_EMAIL INITIAL_ADMIN_PASSWORD; do
+for key in DB_NAME DB_USER DB_PASSWORD TRADES_REDIS_URL JWT_SECRET INITIAL_ADMIN_EMAIL INITIAL_ADMIN_PASSWORD; do
   require_setting "$RUNTIME_ENV" "$key"
 done
 for key in \
@@ -142,12 +142,12 @@ for key in \
   require_setting "$DEPLOY_ENV" "$key"
 done
 
-project="$(file_value "$DEPLOY_ENV" TRADES_COMPOSE_PROJECT trades)"
-api_container="$(file_value "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME trades-api)"
-web_container="$(file_value "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME trades-web)"
+project="$(file_value "$DEPLOY_ENV" TRADES_COMPOSE_PROJECT tirupur-connect)"
+api_container="$(file_value "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME tirupur-connect-api)"
+web_container="$(file_value "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME tirupur-connect-web)"
 network="$(file_value "$DEPLOY_ENV" TRADES_NETWORK cxapp-network)"
 network_external="$(file_value "$DEPLOY_ENV" TRADES_NETWORK_EXTERNAL false)"
-image_registry="$(file_value "$DEPLOY_ENV" TRADES_IMAGE_REGISTRY trades)"
+image_registry="$(file_value "$DEPLOY_ENV" TRADES_IMAGE_REGISTRY tirupur-connect)"
 image_tag="$(file_value "$DEPLOY_ENV" TRADES_IMAGE_TAG local)"
 backup_retention="$(file_value "$DEPLOY_ENV" TRADES_BACKUP_RETENTION 10)"
 database="$(file_value "$RUNTIME_ENV" DB_NAME)"
@@ -172,7 +172,7 @@ for service_spec in "$api_container:api" "$web_container:web"; do
   container="${service_spec%%:*}"
   service="${service_spec##*:}"
   docker container inspect "$container" >/dev/null 2>&1 || {
-    echo "Existing Trades $service container was not found: $container" >&2
+    echo "Existing Tirupur Connect $service container was not found: $container" >&2
     echo "Run bash setup.sh to create a new installation." >&2
     exit 69
   }
@@ -182,35 +182,27 @@ for service_spec in "$api_container:api" "$web_container:web"; do
   }
 done
 
-if [[ "$network_external" == true ]]; then
-  mariadb_container="$(
-    file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb
-  )"
-  safe_docker_name "$mariadb_container"
-  docker network inspect "$network" >/dev/null 2>&1 || {
-    echo "Configured external Docker network was not found: $network" >&2
-    exit 69
-  }
-  container_is_running "$mariadb_container" || {
-    echo "Configured shared MariaDB container is not running: $mariadb_container" >&2
-    exit 69
-  }
-  infrastructure="shared MariaDB $mariadb_container on external network $network"
-else
-  mariadb_container="$(
-    file_value "$DEPLOY_ENV" TRADES_MARIADB_CONTAINER_NAME trades-mariadb
-  )"
-  safe_docker_name "$mariadb_container"
-  docker container inspect "$mariadb_container" >/dev/null 2>&1 || {
-    echo "Existing Trades MariaDB container was not found: $mariadb_container" >&2
-    exit 69
-  }
-  container_is_compose_service "$mariadb_container" "$project" mariadb || {
-    echo "Refusing to use MariaDB container not owned by Compose project $project: $mariadb_container" >&2
-    exit 78
-  }
-  infrastructure="dedicated MariaDB $mariadb_container"
-fi
+[[ "$network_external" == true ]] || {
+  echo "Tirupur Connect requires the existing external CXApp network." >&2
+  exit 78
+}
+mariadb_container="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
+redis_container="$(file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_CONTAINER_NAME cxapp-redis)"
+safe_docker_name "$mariadb_container"
+safe_docker_name "$redis_container"
+docker network inspect "$network" >/dev/null 2>&1 || {
+  echo "Configured external Docker network was not found: $network" >&2
+  exit 69
+}
+container_is_running "$mariadb_container" || {
+  echo "Configured shared MariaDB container is not running: $mariadb_container" >&2
+  exit 69
+}
+container_is_running "$redis_container" || {
+  echo "Configured shared Redis container is not running: $redis_container" >&2
+  exit 69
+}
+infrastructure="shared MariaDB $mariadb_container and Redis $redis_container on external network $network"
 
 compose config --quiet
 
@@ -225,7 +217,7 @@ if container_is_running "$api_container"; then
 fi
 
 echo
-echo "Trades Docker update plan"
+echo "Tirupur Connect Docker update plan"
 echo "  Runtime configuration: $RUNTIME_ENV (preserved)"
 echo "  Deployment configuration: $DEPLOY_ENV (preserved)"
 echo "  Compose project: $project"
@@ -239,12 +231,12 @@ echo "  Source code: current repository checkout"
 
 if [[ "$CHECK_ONLY" == true ]]; then
   echo
-  echo "Existing Trades Docker deployment is ready to update."
+  echo "Existing Tirupur Connect Docker deployment is ready to update."
   exit 0
 fi
 
 if [[ "$ASSUME_YES" != true ]]; then
-  read -r -p "Build and update the existing Trades containers? [Y/n] " confirmation
+  read -r -p "Build and update only the Tirupur Connect containers? [Y/n] " confirmation
   case "${confirmation:-Y}" in
     y|Y|yes|Yes|YES) ;;
     *)
@@ -256,11 +248,6 @@ fi
 
 old_api_image="$(docker inspect --format '{{.Image}}' "$api_container")"
 old_web_image="$(docker inspect --format '{{.Image}}' "$web_container")"
-
-if [[ "$network_external" != true ]] && ! container_is_running "$mariadb_container"; then
-  echo "Starting the existing dedicated MariaDB container without recreating it."
-  compose up -d mariadb --no-build --no-recreate --wait --wait-timeout 180
-fi
 
 echo "Building the verification, API, and Web images."
 compose build verify api web
@@ -379,7 +366,7 @@ if ! curl --fail --silent --show-error --max-time 15 \
 fi
 
 echo
-echo "Trades Docker update completed."
+echo "Tirupur Connect Docker update completed."
 echo "Web: http://$(file_value "$DEPLOY_ENV" TRADES_BIND_ADDRESS 127.0.0.1):$(file_value "$DEPLOY_ENV" TRADES_WEB_HOST_PORT 7330)/"
 echo "API health: http://$(file_value "$DEPLOY_ENV" TRADES_BIND_ADDRESS 127.0.0.1):$(file_value "$DEPLOY_ENV" TRADES_API_HOST_PORT 7320)/health"
 echo "Validated database backup: $backup_file"

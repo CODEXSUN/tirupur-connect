@@ -16,6 +16,7 @@ const envSchema = z.object({
   DB_PASSWORD: z.string(),
   DB_DRIVER: z.enum(["mariadb", "mysql2"]).default("mariadb"),
   DB_NAME: z.string().min(1, "DB_NAME is required"),
+  TRADES_REDIS_URL: z.string().url("TRADES_REDIS_URL must be a valid Redis URL"),
   TRADES_DB_FRESH_ON_START: z.enum(["0", "1"]).default("0"),
   TRADES_DB_RESET_CONFIRM: z.string().default(""),
   TRADES_ALLOW_PRODUCTION_DB_RESET: z.enum(["0", "1"]).default("0"),

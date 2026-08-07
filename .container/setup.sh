@@ -13,31 +13,29 @@ usage() {
   cat <<'EOF'
 Usage: bash setup.sh
 
-Interactive standalone Trades container installation.
+Interactive Tirupur Connect container installation.
 
 The installer reviews Docker resources, host ports, database identity, and
 administrator credentials. Application URLs and secrets are read from the root .env.
 Press Enter at any prompt to keep the displayed value.
 
 Configuration:
-  .env                    Trades runtime and application settings
-  .container/deploy.env  Docker topology and MariaDB infrastructure secret
+  .env                    Tirupur Connect runtime settings
+  .container/deploy.env  Docker topology and shared-infrastructure settings
 
 Included:
   - Repository-owned Framework public platform contracts
   - Repository-owned UI
-  - Trades Platform API and Web
-  - Reused existing Docker network and MariaDB, or Trades-owned infrastructure
+  - Tirupur Connect Platform API and Web
+  - Reused existing CXApp Docker network, MariaDB, and Redis
 
 Excluded:
-  - CXApp, Billing, DevKit, Mail, TMApp, Redis, Media, and all other stacks
+  - CXApp applications, Billing, DevKit, Mail, TMApp, Media, and all other stacks
 
-The setup builds only this self-contained Trades repository. It asks whether
-to reuse an existing Docker network and running MariaDB container or create a
-dedicated Trades network and MariaDB. Trades uses only MariaDB and does not
-inspect or depend on Redis, Media, or another application stack.
-If dedicated Trades MariaDB data already exists, setup separately asks
-whether to reuse or freshly recreate only the Trades database volume.
+The setup builds only this self-contained Tirupur Connect repository and reuses
+the current CXApp network and its running MariaDB and Redis containers.
+Shared resources are validated and connected, but are never created, recreated,
+stopped, pruned, or removed here.
 EOF
 }
 
@@ -157,14 +155,8 @@ prepare_deploy_environment() {
   fi
 
   local version node_version npm_version
-  case "$(file_value "$DEPLOY_ENV" DB_USER)" in
-    ""|root)
-      set_file_value "$DEPLOY_ENV" DB_USER trades
-      echo "Configured the dedicated deployment database user: trades"
-      ;;
-  esac
-  set_default_if_empty "$DEPLOY_ENV" DB_NAME trades_db
-  ensure_secret "$DEPLOY_ENV" MARIADB_ROOT_PASSWORD
+  set_default_if_empty "$DEPLOY_ENV" DB_NAME tirupur_connect_db
+  set_default_if_empty "$DEPLOY_ENV" DB_USER tirupur_connect
   ensure_secret "$DEPLOY_ENV" DB_PASSWORD
   version="$(grep -m1 '"version"' "$ROOT_DIR/package.json" | cut -d'"' -f4)"
   node_version="$(grep -m1 '"node"' "$ROOT_DIR/package.json" | cut -d'"' -f4 | sed 's/^[^0-9]*//')"
@@ -178,20 +170,18 @@ prepare_deploy_environment() {
 configure_deploy_environment() {
   echo
   echo "Docker deployment settings"
-  prompt_setting "$DEPLOY_ENV" TRADES_COMPOSE_PROJECT "Compose project" trades
-  prompt_setting "$DEPLOY_ENV" TRADES_IMAGE_REGISTRY "Image registry/prefix" trades
-  prompt_setting "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME "API container name" trades-api
-  prompt_setting "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME "Web container name" trades-web
+  prompt_setting "$DEPLOY_ENV" TRADES_COMPOSE_PROJECT "Compose project" tirupur-connect
+  prompt_setting "$DEPLOY_ENV" TRADES_IMAGE_REGISTRY "Image registry/prefix" tirupur-connect
+  prompt_setting "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME "API container name" tirupur-connect-api
+  prompt_setting "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME "Web container name" tirupur-connect-web
   prompt_setting "$DEPLOY_ENV" TRADES_BIND_ADDRESS "Host bind address" 127.0.0.1
   prompt_setting "$DEPLOY_ENV" TRADES_API_HOST_PORT "API host port" 7320
   prompt_setting "$DEPLOY_ENV" TRADES_WEB_HOST_PORT "Web host port" 7330
-  prompt_setting "$DEPLOY_ENV" DB_NAME "Application database name" trades_db
-  prompt_setting "$DEPLOY_ENV" DB_USER "Application database user" trades
-  prompt_secret "$DEPLOY_ENV" DB_PASSWORD "Application database password"
+  prompt_setting "$DEPLOY_ENV" DB_NAME "Application database name" tirupur_connect_db
 }
 
 prepare_runtime_environment() {
-  local infrastructure_mode="$1" database_host
+  local database_host redis_url
   ensure_secret "$RUNTIME_ENV" JWT_SECRET
 
   set_file_value "$RUNTIME_ENV" NODE_ENV production
@@ -199,16 +189,14 @@ prepare_runtime_environment() {
   set_file_value "$RUNTIME_ENV" DEV_AUTO_LOGIN 0
   set_file_value "$RUNTIME_ENV" VITE_DEV_AUTO_LOGIN 0
   set_file_value "$RUNTIME_ENV" DB_DRIVER mariadb
-  if [[ "$infrastructure_mode" == shared ]]; then
-    database_host="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
-  else
-    database_host=mariadb
-  fi
+  database_host="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
+  redis_url="$(file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_URL redis://cxapp-redis:6379/0)"
   set_file_value "$RUNTIME_ENV" DB_HOST "$database_host"
   set_file_value "$RUNTIME_ENV" DB_PORT 3306
   set_file_value "$RUNTIME_ENV" DB_USER "$(file_value "$DEPLOY_ENV" DB_USER)"
   set_file_value "$RUNTIME_ENV" DB_PASSWORD "$(file_value "$DEPLOY_ENV" DB_PASSWORD)"
   set_file_value "$RUNTIME_ENV" DB_NAME "$(file_value "$DEPLOY_ENV" DB_NAME)"
+  set_file_value "$RUNTIME_ENV" TRADES_REDIS_URL "$redis_url"
   set_file_value "$RUNTIME_ENV" PLATFORM_API_PORT \
     "$(file_value "$DEPLOY_ENV" TRADES_API_INTERNAL_PORT 7320)"
   set_file_value "$RUNTIME_ENV" PLATFORM_WEB_PORT \
@@ -242,6 +230,7 @@ validate_runtime_environment() {
     DB_USER \
     DB_PASSWORD \
     DB_NAME \
+    TRADES_REDIS_URL \
     JWT_SECRET \
     INITIAL_ADMIN_EMAIL \
     INITIAL_ADMIN_PASSWORD \
@@ -273,39 +262,10 @@ container_is_running() {
   [[ "$(docker inspect --format '{{.State.Running}}' "$1" 2>/dev/null || true)" == true ]]
 }
 
-container_is_compose_service() {
-  local container="$1" project="$2" service="$3"
-  [[ "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.project"}}' \
-    "$container" 2>/dev/null || true)" == "$project" ]] &&
-    [[ "$(docker inspect --format '{{index .Config.Labels "com.docker.compose.service"}}' \
-      "$container" 2>/dev/null || true)" == "$service" ]]
-}
-
-select_infrastructure_mode() {
-  local answer
-  while true; do
-    read -r -p \
-      "Reuse CXApp network and MariaDB, or create dedicated Trades infrastructure? [reuse/dedicated] " \
-      answer
-    case "${answer:-reuse}" in
-      reuse|Reuse|REUSE)
-        printf 'shared'
-        return
-        ;;
-      dedicated|Dedicated|DEDICATED|fresh|Fresh|FRESH)
-        printf 'dedicated'
-        return
-        ;;
-      *)
-        echo "Enter reuse or dedicated." >&2
-        ;;
-    esac
-  done
-}
-
 prepare_shared_infrastructure() {
-  local mariadb network root_password shared_env shared_user shared_password
+  local mariadb redis network root_password redis_password shared_env encoded_password
   mariadb="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
+  redis="$(file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_CONTAINER_NAME cxapp-redis)"
   network="$(file_value "$DEPLOY_ENV" TRADES_NETWORK cxapp-network)"
   shared_env="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ENV_FILE)"
   if [[ -n "$shared_env" && "$shared_env" != /* ]]; then
@@ -316,23 +276,34 @@ prepare_shared_infrastructure() {
       echo "CXApp deployment environment was not found: $shared_env" >&2
       exit 69
     }
-    shared_user="$(file_value "$shared_env" DB_USER)"
-    shared_password="$(file_value "$shared_env" DB_PASSWORD)"
     root_password="$(file_value "$shared_env" MARIADB_ROOT_PASSWORD)"
-    [[ -n "$shared_user" && -n "$shared_password" && -n "$root_password" ]] || {
-      echo "CXApp DB_USER, DB_PASSWORD, and MARIADB_ROOT_PASSWORD are required in $shared_env." >&2
+    redis_password="$(file_value "$shared_env" REDIS_PASSWORD)"
+    network="$(file_value "$shared_env" CXAPP_DOCKER_NETWORK "$network")"
+    [[ -n "$root_password" && -n "$redis_password" ]] || {
+      echo "CXApp MARIADB_ROOT_PASSWORD and REDIS_PASSWORD are required in $shared_env." >&2
       exit 78
     }
-    set_file_value "$DEPLOY_ENV" DB_USER "$shared_user"
-    set_file_value "$DEPLOY_ENV" DB_PASSWORD "$shared_password"
     set_file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ROOT_PASSWORD "$root_password"
-    echo "Synchronized protected MariaDB credentials from the CXApp deployment environment."
+    set_file_value "$DEPLOY_ENV" TRADES_NETWORK "$network"
+    encoded_password="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$redis_password")"
+    set_file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_URL "redis://:${encoded_password}@${redis}:6379/0"
+    echo "Synchronized protected MariaDB and Redis settings from the CXApp deployment environment."
   fi
   safe_docker_name "$mariadb"
   container_is_running "$mariadb" || {
     echo "Existing MariaDB container is not running: $mariadb" >&2
     exit 69
   }
+  safe_docker_name "$redis"
+  container_is_running "$redis" || {
+    echo "Existing Redis container is not running: $redis" >&2
+    exit 69
+  }
+  if ! docker exec -e REDISCLI_AUTH="$redis_password" "$redis" redis-cli ping 2>/dev/null |
+    grep -Fxq PONG; then
+    echo "Existing Redis authentication or health check failed: $redis" >&2
+    exit 69
+  fi
   docker network inspect "$network" >/dev/null 2>&1 || {
     echo "Existing Docker network was not found: $network" >&2
     exit 69
@@ -354,36 +325,12 @@ configure_shared_infrastructure() {
   docker network ls --format '  {{.Name}}' || true
   prompt_setting "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME \
     "CXApp MariaDB container name" cxapp-mariadb
+  prompt_setting "$DEPLOY_ENV" TRADES_SHARED_REDIS_CONTAINER_NAME \
+    "CXApp Redis container name" cxapp-redis
   prompt_setting "$DEPLOY_ENV" TRADES_NETWORK "CXApp Docker network" cxapp-network
   set_file_value "$DEPLOY_ENV" TRADES_NETWORK_EXTERNAL true
   prompt_setting "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ENV_FILE \
     "CXApp protected deployment env" ../../cxapp/.container/deploy.env
-}
-
-configure_dedicated_infrastructure() {
-  local container replacement
-  echo
-  echo "Dedicated Trades infrastructure settings"
-  if [[ "$(file_value "$DEPLOY_ENV" TRADES_NETWORK_EXTERNAL false)" == true ]]; then
-    set_file_value "$DEPLOY_ENV" TRADES_NETWORK trades-network
-  fi
-  set_file_value "$DEPLOY_ENV" TRADES_NETWORK_EXTERNAL false
-  prompt_setting "$DEPLOY_ENV" TRADES_MARIADB_CONTAINER_NAME \
-    "Dedicated MariaDB container name" trades-mariadb
-  container="$(file_value "$DEPLOY_ENV" TRADES_MARIADB_CONTAINER_NAME trades-mariadb)"
-  while docker container inspect "$container" >/dev/null 2>&1 &&
-    ! container_is_compose_service "$container" \
-      "$(file_value "$DEPLOY_ENV" TRADES_COMPOSE_PROJECT trades)" mariadb; do
-    echo "Container name is already owned by existing infrastructure: $container" >&2
-    read -r -p "Choose another dedicated MariaDB container name: " replacement
-    set_file_value "$DEPLOY_ENV" TRADES_MARIADB_CONTAINER_NAME "$replacement"
-    container="$replacement"
-  done
-  prompt_setting "$DEPLOY_ENV" TRADES_NETWORK "Dedicated Docker network" trades-network
-  prompt_setting "$DEPLOY_ENV" TRADES_MARIADB_DATA_VOLUME \
-    "MariaDB data volume" trades-mariadb-data
-  prompt_setting "$DEPLOY_ENV" MARIADB_IMAGE "MariaDB image" mariadb:11.8
-  prompt_secret "$DEPLOY_ENV" MARIADB_ROOT_PASSWORD "Dedicated MariaDB root password"
 }
 
 compose() {
@@ -449,49 +396,19 @@ validate_deploy_environment() {
     TRADES_COMPOSE_PROJECT \
     TRADES_API_CONTAINER_NAME \
     TRADES_WEB_CONTAINER_NAME \
-    TRADES_MARIADB_CONTAINER_NAME \
     TRADES_NETWORK \
-    TRADES_MARIADB_DATA_VOLUME; do
+    TRADES_SHARED_MARIADB_CONTAINER_NAME \
+    TRADES_SHARED_REDIS_CONTAINER_NAME; do
     safe_docker_name "$(file_value "$DEPLOY_ENV" "$key")"
   done
   ensure_available_host_port \
     TRADES_API_HOST_PORT \
     "API host port" \
-    "$(file_value "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME trades-api)"
+    "$(file_value "$DEPLOY_ENV" TRADES_API_CONTAINER_NAME tirupur-connect-api)"
   ensure_available_host_port \
     TRADES_WEB_HOST_PORT \
     "Web host port" \
-    "$(file_value "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME trades-web)"
-}
-
-select_database_mode() {
-  local volume="$1" answer confirmation
-  if ! docker volume inspect "$volume" >/dev/null 2>&1; then
-    printf 'fresh'
-    return
-  fi
-
-  while true; do
-    read -r -p "Reuse or freshly recreate Trades MariaDB data? [reuse/fresh] " answer
-    case "${answer:-reuse}" in
-      reuse|Reuse|REUSE)
-        printf 'reuse'
-        return
-        ;;
-      fresh|Fresh|FRESH)
-        read -r -p "Type FRESH $volume to delete only this Trades volume: " confirmation
-        [[ "$confirmation" == "FRESH $volume" ]] || {
-          echo "Fresh database preparation cancelled." >&2
-          exit 78
-        }
-        printf 'fresh'
-        return
-        ;;
-      *)
-        echo "Enter reuse or fresh." >&2
-        ;;
-    esac
-  done
+    "$(file_value "$DEPLOY_ENV" TRADES_WEB_CONTAINER_NAME tirupur-connect-web)"
 }
 
 sql_string() {
@@ -499,14 +416,9 @@ sql_string() {
 }
 
 reconcile_database_user() {
-  local infrastructure_mode="$1" container database user password root_password escaped_password
-  if [[ "$infrastructure_mode" == shared ]]; then
-    container="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
-    root_password="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ROOT_PASSWORD)"
-  else
-    container="$(file_value "$DEPLOY_ENV" TRADES_MARIADB_CONTAINER_NAME trades-mariadb)"
-    root_password="$(file_value "$DEPLOY_ENV" MARIADB_ROOT_PASSWORD)"
-  fi
+  local container database user password root_password escaped_password
+  container="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
+  root_password="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ROOT_PASSWORD)"
   database="$(file_value "$RUNTIME_ENV" DB_NAME)"
   user="$(file_value "$RUNTIME_ENV" DB_USER)"
   password="$(file_value "$RUNTIME_ENV" DB_PASSWORD)"
@@ -523,28 +435,32 @@ GRANT ALL PRIVILEGES ON \`$database\`.* TO '$user'@'%';
 FLUSH PRIVILEGES;
 SQL
   then
-    echo "Could not reconcile the Trades MariaDB application user." >&2
+    echo "Could not reconcile the Tirupur Connect MariaDB application user." >&2
     echo "For reused data, verify MARIADB_ROOT_PASSWORD in $DEPLOY_ENV." >&2
     exit 78
   fi
 }
 
-connect_shared_mariadb() {
+connect_shared_infrastructure() {
   local network container
   network="$(file_value "$DEPLOY_ENV" TRADES_NETWORK cxapp-network)"
   container="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
   safe_docker_name "$network"
-  safe_docker_name "$container"
   docker network inspect "$network" >/dev/null 2>&1 || {
     echo "Existing Docker network was not found: $network" >&2
     exit 69
   }
-  if ! docker inspect --format \
-    '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{println}}{{end}}' \
-    "$container" | grep -Fxq "$network"; then
-    docker network connect "$network" "$container"
-    echo "Connected existing MariaDB container $container to external network $network."
-  fi
+  for container in \
+    "$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)" \
+    "$(file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_CONTAINER_NAME cxapp-redis)"; do
+    safe_docker_name "$container"
+    if ! docker inspect --format \
+      '{{range $name, $_ := .NetworkSettings.Networks}}{{$name}}{{println}}{{end}}' \
+      "$container" | grep -Fxq "$network"; then
+      docker network connect "$network" "$container"
+      echo "Connected existing container $container to external network $network."
+    fi
+  done
 }
 
 require_command node
@@ -561,42 +477,29 @@ docker compose version >/dev/null 2>&1 || {
 ensure_runtime_environment_file
 prepare_deploy_environment
 configure_deploy_environment
-infrastructure_mode="$(select_infrastructure_mode)"
-if [[ "$infrastructure_mode" == shared ]]; then
-  configure_shared_infrastructure
-  prepare_shared_infrastructure
-else
-  configure_dedicated_infrastructure
-fi
-prepare_runtime_environment "$infrastructure_mode"
+configure_shared_infrastructure
+prepare_shared_infrastructure
+prepare_runtime_environment
 validate_deploy_environment
 configure_runtime_environment
 validate_runtime_environment
 
-if [[ "$infrastructure_mode" == dedicated ]]; then
-  database_volume="$(file_value "$DEPLOY_ENV" TRADES_MARIADB_DATA_VOLUME trades-mariadb-data)"
-  safe_docker_name "$database_volume"
-  database_mode="$(select_database_mode "$database_volume")"
-  infrastructure_label="dedicated Trades network and MariaDB"
-else
-  database_volume=""
-  database_mode="reuse existing MariaDB"
-  infrastructure_label="reuse existing Docker network and MariaDB"
-fi
+database_mode="reuse existing MariaDB"
+infrastructure_label="existing CXApp network, MariaDB, and Redis"
 
 compose config --quiet
 
 echo
-echo "Standalone Trades deployment plan"
+echo "Tirupur Connect application deployment plan"
 echo "  Runtime env: $RUNTIME_ENV"
 echo "  Deploy env: $DEPLOY_ENV"
-echo "  Source: self-contained Trades monorepo"
+echo "  Source: self-contained Tirupur Connect monorepo"
 echo "  Infrastructure: $infrastructure_label"
 echo "  MariaDB data: $database_mode"
-echo "  Images: internal Framework/UI -> Trades Platform API/Web"
-echo "  Runtime: Trades API, Trades Web, selected MariaDB"
-echo "  Excluded: CXApp, TMApp, Billing, DevKit, Mail, Redis, and Media"
-read -r -p "Build and apply this standalone Trades installation? [Y/n] " confirmation
+echo "  Images: internal Framework/UI -> Tirupur Connect API/Web"
+echo "  Runtime: Tirupur Connect API/Web with selected MariaDB and existing Redis"
+echo "  Excluded: CXApp applications, TMApp, Billing, DevKit, Mail, and Media"
+read -r -p "Build and install only Tirupur Connect API and Web? [Y/n] " confirmation
 case "${confirmation:-Y}" in
   y|Y|yes|Yes|YES) ;;
   *)
@@ -605,24 +508,12 @@ case "${confirmation:-Y}" in
     ;;
 esac
 
-if [[ "$infrastructure_mode" == dedicated && "$database_mode" == fresh ]] &&
-  docker volume inspect "$database_volume" >/dev/null 2>&1; then
-  compose down --remove-orphans
-  docker volume rm "$database_volume" >/dev/null
-fi
-
 compose build api web
-if [[ "$infrastructure_mode" == shared ]]; then
-  connect_shared_mariadb
-  reconcile_database_user shared
-  compose up -d api web --no-build --no-deps --force-recreate --wait --wait-timeout 300
-else
-  compose up -d mariadb --wait --wait-timeout 180
-  reconcile_database_user dedicated
-  compose up -d api web --no-build --force-recreate --wait --wait-timeout 300
-fi
+connect_shared_infrastructure
+reconcile_database_user
+compose up -d api web --no-build --no-deps --force-recreate --wait --wait-timeout 300
 
 echo
-echo "Trades standalone installation completed."
+echo "Tirupur Connect installation completed."
 echo "Web: http://$(file_value "$DEPLOY_ENV" TRADES_BIND_ADDRESS 127.0.0.1):$(file_value "$DEPLOY_ENV" TRADES_WEB_HOST_PORT 7330)/"
 echo "API health: http://$(file_value "$DEPLOY_ENV" TRADES_BIND_ADDRESS 127.0.0.1):$(file_value "$DEPLOY_ENV" TRADES_API_HOST_PORT 7320)/health"

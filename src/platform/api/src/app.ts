@@ -4,6 +4,7 @@ import { registerModules } from "@codexsun/framework/modules";
 import { registerAuthRoutes } from "./auth/auth.routes.js";
 import { bootstrapTradesDatabase, closeTradesDatabase } from "./database/trades-database.js";
 import { env } from "./env.js";
+import { checkRedis } from "./database/redis-health.js";
 import { permissionModule } from "./modules/permission/index.js";
 import { rolePermissionModule } from "./modules/role-permission/index.js";
 import { roleModule } from "./modules/role/index.js";
@@ -53,6 +54,10 @@ export async function createApp() {
         },
         status: "ok"
       })
+    },
+    {
+      name: "shared-redis",
+      check: async () => ({ details: await checkRedis(env.TRADES_REDIS_URL), status: "ok" })
     }
   ];
 
