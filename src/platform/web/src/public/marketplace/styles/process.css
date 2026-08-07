@@ -1,0 +1,97 @@
+/* ═══════════════════════════════════════════════════════════
+   Process — Horizontal scroll cinematic timeline
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-process {
+  padding: var(--space-32) 0;
+  background: var(--tc-bg-warm);
+}
+
+.tc-process-header {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: 0 var(--container-padding) var(--space-12);
+}
+
+.tc-process-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+
+.tc-process-track {
+  display: flex;
+  gap: var(--space-8);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: var(--space-4) var(--container-padding);
+}
+
+.tc-process-track::-webkit-scrollbar {
+  display: none;
+}
+
+.tc-process-step {
+  flex-shrink: 0;
+  width: 280px;
+  scroll-snap-align: start;
+  position: relative;
+  padding: var(--space-8) var(--space-6);
+  background: var(--tc-white);
+  border: 1px solid var(--tc-glass-border);
+  border-radius: var(--radius-xl);
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+
+.tc-process-step:hover {
+  border-color: var(--tc-gold);
+  box-shadow: var(--shadow-card);
+}
+
+.tc-process-number {
+  font-family: var(--font-mono);
+  font-size: var(--text-display);
+  font-weight: 700;
+  color: var(--tc-gold);
+  opacity: 0.3;
+  line-height: 1;
+  margin-bottom: var(--space-6);
+}
+
+.tc-process-step-title {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  font-weight: 700;
+  margin: 0 0 var(--space-3);
+}
+
+.tc-process-step-text {
+  font-size: var(--text-small);
+  color: var(--tc-grey);
+  line-height: var(--leading-relaxed);
+  margin: 0;
+}
+
+.tc-process-connector {
+  position: absolute;
+  top: 50%;
+  right: -20px;
+  width: 40px;
+  height: 1px;
+  background: var(--tc-grey-light);
+}
+
+.tc-process-connector::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--tc-gold);
+}

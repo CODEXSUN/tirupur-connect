@@ -1,0 +1,123 @@
+/* ═══════════════════════════════════════════════════════════
+   Events — Timeline cards, industry seasons
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-events {
+  padding: var(--space-32) var(--container-padding);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.tc-events-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--space-12);
+}
+
+.tc-events-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+
+.tc-events-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-6);
+}
+
+.tc-event-card {
+  padding: var(--space-8);
+  background: var(--tc-white);
+  border: 1px solid var(--tc-glass-border);
+  border-radius: var(--radius-xl);
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+
+.tc-event-card:hover {
+  border-color: var(--tc-gold);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-2px);
+}
+
+.tc-event-date {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: var(--space-6);
+}
+
+.tc-event-day {
+  font-family: var(--font-mono);
+  font-size: 3rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--tc-ink);
+}
+
+.tc-event-month {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--tc-gold);
+}
+
+.tc-event-type {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-wider);
+  text-transform: uppercase;
+  color: var(--tc-grey);
+  margin-bottom: var(--space-2);
+}
+
+.tc-event-name {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  font-weight: 700;
+  margin: 0 0 var(--space-3);
+  line-height: var(--leading-snug);
+}
+
+.tc-event-venue {
+  font-size: var(--text-small);
+  color: var(--tc-grey);
+  margin: 0 0 var(--space-2);
+}
+
+.tc-event-attendees {
+  font-size: var(--text-small);
+  color: var(--tc-grey-light);
+  margin: 0 0 var(--space-6);
+}
+
+.tc-event-register {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--tc-ink);
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--tc-ink);
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all var(--duration-fast) ease;
+}
+
+.tc-event-register:hover {
+  background: var(--tc-ink);
+  color: var(--tc-bg);
+}
+
+@media (max-width: 1100px) {
+  .tc-events-grid {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,123 @@
+/* ═══════════════════════════════════════════════════════════
+   Hero — Gigantic typography + textile sculpture
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-hero {
+  position: relative;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+  align-items: center;
+  padding: var(--space-48) var(--container-padding) var(--space-32);
+  max-width: var(--container-wide);
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.tc-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.tc-hero-title {
+  font-family: var(--font-display);
+  font-size: var(--text-hero);
+  font-weight: 800;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+  color: var(--tc-ink);
+  margin: 0 0 var(--space-8);
+}
+
+.tc-hero-title .tc-text-accent {
+  display: block;
+}
+
+.tc-hero-sub {
+  font-size: var(--text-body-lg);
+  color: var(--tc-grey);
+  line-height: var(--leading-relaxed);
+  max-width: 480px;
+  margin: 0 0 var(--space-10);
+}
+
+.tc-hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-8);
+  background: var(--tc-ink);
+  color: var(--tc-bg);
+  font-family: var(--font-display);
+  font-size: var(--text-body);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+
+.tc-hero-cta:hover {
+  background: var(--tc-ink-soft);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-elevated);
+}
+
+/* ── Textile Sculpture (right side) ──────────────────── */
+.tc-hero-sculpture {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 500px;
+}
+
+.tc-sculpture-canvas {
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  position: relative;
+}
+
+.tc-sculpture-canvas svg {
+  width: 100%;
+  height: 100%;
+}
+
+.tc-sculpture-glow {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 70%;
+  height: 70%;
+  background: radial-gradient(circle, rgba(181, 138, 66, 0.12) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+@media (max-width: 1100px) {
+  .tc-hero {
+    grid-template-columns: 1fr;
+    min-height: auto;
+    padding: var(--space-32) var(--container-padding) var(--space-16);
+    text-align: center;
+  }
+  .tc-hero-sub {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .tc-hero-sculpture {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 650px) {
+  .tc-hero {
+    padding: var(--space-24) var(--space-4) var(--space-12);
+  }
+  .tc-hero-sculpture {
+    min-height: 240px;
+  }
+}
