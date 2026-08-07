@@ -1,0 +1,88 @@
+/* ═══════════════════════════════════════════════════════════
+   Tirupur Connect — Layout System
+   Section containers, grids, and responsive patterns
+   ═══════════════════════════════════════════════════════════ */
+
+/* ── Magazine Grid (Categories) ──────────────────────── */
+.tc-magazine-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 280px;
+  gap: var(--space-4);
+}
+
+.tc-magazine-grid .tc-tile-lg {
+  grid-column: span 2;
+  grid-row: span 2;
+}
+
+.tc-magazine-grid .tc-tile-tall {
+  grid-row: span 2;
+}
+
+.tc-magazine-grid .tc-tile-wide {
+  grid-column: span 2;
+}
+
+@media (max-width: 1100px) {
+  .tc-magazine-grid {
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 240px;
+  }
+}
+
+@media (max-width: 650px) {
+  .tc-magazine-grid {
+    grid-template-columns: 1fr;
+    grid-auto-rows: 200px;
+  }
+  .tc-magazine-grid .tc-tile-lg,
+  .tc-magazine-grid .tc-tile-wide {
+    grid-column: span 1;
+  }
+}
+
+/* ── Two-Column Split ────────────────────────────────── */
+.tc-split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+  align-items: center;
+}
+
+@media (max-width: 1100px) {
+  .tc-split {
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+}
+
+/* ── Horizontal Scroll Container ─────────────────────── */
+.tc-hscroll {
+  display: flex;
+  gap: var(--space-6);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: var(--space-4) 0;
+}
+
+.tc-hscroll::-webkit-scrollbar {
+  display: none;
+}
+
+.tc-hscroll > * {
+  scroll-snap-align: start;
+  flex-shrink: 0;
+}
+
+/* ── Responsive Container Padding ────────────────────── */
+@media (max-width: 650px) {
+  .tc-section {
+    padding: var(--space-16) var(--space-4);
+  }
+  .tc-section-wide {
+    padding: var(--space-16) var(--space-4);
+  }
+}

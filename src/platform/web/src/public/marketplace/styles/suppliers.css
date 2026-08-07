@@ -1,0 +1,167 @@
+/* ═══════════════════════════════════════════════════════════
+   Suppliers — Premium identity cards
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-suppliers {
+  padding: var(--space-32) var(--container-padding);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.tc-suppliers-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: var(--space-12);
+}
+
+.tc-suppliers-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+
+.tc-supplier-card {
+  background: var(--tc-white);
+  border: 1px solid var(--tc-glass-border);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+
+.tc-supplier-card:hover {
+  border-color: var(--tc-gold);
+  box-shadow: var(--shadow-card);
+  transform: translateY(-4px);
+}
+
+.tc-supplier-cover {
+  position: relative;
+  height: 180px;
+  background: var(--tc-ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tc-supplier-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.tc-supplier-initials {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--tc-bg);
+  opacity: 0.9;
+}
+
+.tc-supplier-badge {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: rgba(45, 90, 39, 0.9);
+  backdrop-filter: blur(8px);
+  border-radius: var(--radius-full);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--tc-white);
+}
+
+.tc-supplier-body {
+  padding: var(--space-6);
+}
+
+.tc-supplier-name {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  font-weight: 700;
+  margin: 0 0 var(--space-1);
+}
+
+.tc-supplier-specialty {
+  font-size: var(--text-small);
+  color: var(--tc-grey);
+  margin: 0 0 var(--space-4);
+}
+
+.tc-supplier-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-4) 0;
+  border-top: 1px solid var(--tc-glass-border);
+  border-bottom: 1px solid var(--tc-glass-border);
+  margin-bottom: var(--space-4);
+}
+
+.tc-supplier-stat-label {
+  font-size: 11px;
+  color: var(--tc-grey);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-wider);
+}
+
+.tc-supplier-stat-value {
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--tc-ink);
+}
+
+.tc-supplier-certs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.tc-supplier-cert {
+  padding: var(--space-1) var(--space-2);
+  background: var(--tc-bg);
+  border-radius: var(--radius-sm);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--tc-grey-dark);
+  letter-spacing: var(--tracking-wide);
+}
+
+.tc-supplier-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tc-supplier-trust {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--tc-gold);
+}
+
+.tc-supplier-view {
+  font-size: var(--text-small);
+  font-weight: 500;
+  color: var(--tc-ink);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  transition: gap var(--duration-fast) ease;
+}
+
+.tc-supplier-view:hover {
+  gap: var(--space-3);
+}

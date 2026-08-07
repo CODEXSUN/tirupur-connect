@@ -1,0 +1,118 @@
+/* ═══════════════════════════════════════════════════════════
+   Tirupur Connect — Design Tokens
+   Every value references these tokens. Never hardcode.
+   ═══════════════════════════════════════════════════════════ */
+
+:root {
+  /* ── Colors ─────────────────────────────────────────── */
+  --tc-bg: #f8f7f3;
+  --tc-bg-warm: #f3f1eb;
+  --tc-ink: #0c0c0e;
+  --tc-ink-soft: #1a1a1e;
+  --tc-gold: #b58a42;
+  --tc-gold-light: #d4a853;
+  --tc-gold-dark: #8a6830;
+  --tc-grey: #88837d;
+  --tc-grey-light: #b5b0a8;
+  --tc-grey-dark: #5a5752;
+  --tc-success: #2d5a27;
+  --tc-white: #ffffff;
+  --tc-glass: rgba(248, 247, 243, 0.72);
+  --tc-glass-border: rgba(12, 12, 14, 0.06);
+  --tc-glass-heavy: rgba(248, 247, 243, 0.88);
+
+  /* ── Typography ─────────────────────────────────────── */
+  --font-display: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-accent: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Geist Variable", "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", "Geist Mono", ui-monospace, monospace;
+
+  /* Display scale — huge, architectural */
+  --text-hero: clamp(3rem, 8vw, 7.5rem);
+  --text-display: clamp(2.25rem, 5vw, 4.5rem);
+  --text-heading: clamp(1.5rem, 3vw, 2.25rem);
+  --text-subheading: clamp(1.125rem, 2vw, 1.5rem);
+
+  /* Body scale */
+  --text-body: 1rem;
+  --text-body-lg: 1.125rem;
+  --text-small: 0.875rem;
+  --text-micro: 0.75rem;
+
+  /* Line heights */
+  --leading-tight: 1.1;
+  --leading-snug: 1.25;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.75;
+
+  /* Letter spacing */
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.1em;
+  --tracking-widest: 0.2em;
+
+  /* ── Spacing (8px base) ─────────────────────────────── */
+  --space-px: 1px;
+  --space-0: 0;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+  --space-40: 10rem;
+  --space-48: 12rem;
+  --space-64: 16rem;
+
+  /* ── Border Radius ──────────────────────────────────── */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* ── Blur ───────────────────────────────────────────── */
+  --blur-glass: 20px;
+  --blur-heavy: 40px;
+  --blur-subtle: 8px;
+
+  /* ── Shadows ────────────────────────────────────────── */
+  --shadow-subtle: 0 1px 2px rgba(12, 12, 14, 0.04);
+  --shadow-card: 0 4px 24px rgba(12, 12, 14, 0.06);
+  --shadow-elevated: 0 12px 48px rgba(12, 12, 14, 0.1);
+  --shadow-dramatic: 0 24px 80px rgba(12, 12, 14, 0.14);
+  --shadow-gold: 0 4px 24px rgba(181, 138, 66, 0.15);
+
+  /* ── Transitions ────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 600ms;
+  --duration-slower: 900ms;
+
+  /* ── Z-index ────────────────────────────────────────── */
+  --z-base: 1;
+  --z-above: 10;
+  --z-nav: 100;
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-toast: 400;
+
+  /* ── Containers ─────────────────────────────────────── */
+  --container-max: 1280px;
+  --container-narrow: 960px;
+  --container-wide: 1440px;
+  --container-padding: clamp(1.5rem, 4vw, 3rem);
+}

@@ -1,0 +1,72 @@
+/* ═══════════════════════════════════════════════════════════
+   Trust Wall — Engraved museum signage certifications
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-trust {
+  padding: var(--space-24) var(--container-padding);
+  background: var(--tc-bg-warm);
+}
+
+.tc-trust-inner {
+  max-width: var(--container-max);
+  margin: 0 auto;
+  text-align: center;
+}
+
+.tc-trust-header {
+  margin-bottom: var(--space-12);
+}
+
+.tc-trust-title {
+  font-family: var(--font-display);
+  font-size: var(--text-heading);
+  font-weight: 700;
+  margin: 0 0 var(--space-2);
+}
+
+.tc-trust-sub {
+  font-size: var(--text-small);
+  color: var(--tc-grey);
+  margin: 0;
+}
+
+.tc-trust-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-8);
+}
+
+.tc-trust-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-8);
+  background: var(--tc-white);
+  border: 1px solid var(--tc-glass-border);
+  border-radius: var(--radius-lg);
+  min-width: 140px;
+  transition: all var(--duration-normal) var(--ease-out-expo);
+}
+
+.tc-trust-badge:hover {
+  border-color: var(--tc-gold);
+  box-shadow: var(--shadow-subtle);
+}
+
+.tc-trust-badge-name {
+  font-family: var(--font-display);
+  font-size: var(--text-subheading);
+  font-weight: 800;
+  letter-spacing: var(--tracking-wide);
+  color: var(--tc-ink);
+  text-transform: uppercase;
+}
+
+.tc-trust-badge-text {
+  font-size: 11px;
+  color: var(--tc-grey);
+  text-align: center;
+  line-height: var(--leading-normal);
+}

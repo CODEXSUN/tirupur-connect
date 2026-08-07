@@ -1,0 +1,82 @@
+/* ═══════════════════════════════════════════════════════════
+   Tirupur Advantage — Massive stats section
+   ═══════════════════════════════════════════════════════════ */
+
+.tc-advantage {
+  padding: var(--space-48) var(--container-padding);
+  max-width: var(--container-max);
+  margin: 0 auto;
+}
+
+.tc-advantage-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+  align-items: center;
+}
+
+.tc-advantage-text h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+  margin: 0 0 var(--space-6);
+}
+
+.tc-advantage-text h2 .tc-text-accent {
+  display: block;
+}
+
+.tc-advantage-text p {
+  font-size: var(--text-body-lg);
+  color: var(--tc-grey);
+  line-height: var(--leading-relaxed);
+  margin: 0 0 var(--space-8);
+  max-width: 480px;
+}
+
+.tc-advantage-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  color: var(--tc-gold);
+  text-decoration: none;
+  transition: gap var(--duration-fast) ease;
+}
+
+.tc-advantage-link:hover {
+  gap: var(--space-3);
+}
+
+.tc-advantage-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-8);
+}
+
+.tc-stat {
+  text-align: center;
+}
+
+.tc-stat-number {
+  font-family: var(--font-mono);
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  font-weight: 700;
+  color: var(--tc-ink);
+  line-height: 1;
+  margin-bottom: var(--space-2);
+}
+
+.tc-stat-label {
+  font-size: var(--text-small);
+  color: var(--tc-grey);
+  line-height: var(--leading-normal);
+}
+
+@media (max-width: 1100px) {
+  .tc-advantage-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+}
