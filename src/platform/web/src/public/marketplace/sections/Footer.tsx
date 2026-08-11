@@ -26,18 +26,32 @@ export function Footer() {
         ))}
       </div>
       <div className="tc-footer-links">
-        <a className="tc-footer-link" href="#categories">Marketplace</a>
-        <a className="tc-footer-link" href="#suppliers">Suppliers</a>
-        <a className="tc-footer-link" href="#events">Events</a>
-        <a className="tc-footer-link" href="#insights">Insights</a>
-        <a className="tc-footer-link" href="#advantage">About</a>
-        <a className="tc-footer-link" href="#">Contact</a>
+        <a className="tc-footer-link" href="#categories">
+          Marketplace
+        </a>
+        <a className="tc-footer-link" href="#suppliers">
+          Suppliers
+        </a>
+        <a className="tc-footer-link" href="#events">
+          Events
+        </a>
+        <a className="tc-footer-link" href="#insights">
+          Insights
+        </a>
+        <a className="tc-footer-link" href="#advantage">
+          About
+        </a>
+        <a className="tc-footer-link" href="#">
+          Contact
+        </a>
       </div>
       <div className="tc-footer-bottom">
         <p className="tc-footer-copy">© 2026 Tirupur Connect. All rights reserved.</p>
         <div className="tc-footer-social">
           {links.map((l) => (
-            <a key={l.label} href={l.href}>{l.label}</a>
+            <a key={l.label} href={l.href}>
+              {l.label}
+            </a>
           ))}
         </div>
       </div>

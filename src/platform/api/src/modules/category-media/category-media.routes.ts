@@ -1,12 +1,18 @@
 import { mkdir, writeFile } from "node:fs/promises";
-import { extname, resolve } from "node:path";
+import { extname } from "node:path";
 import type { FastifyInstance } from "fastify";
 import { AppError } from "@codexsun/framework/errors";
 import { ok } from "@codexsun/framework/http";
 import { z } from "zod";
 import { identityContext } from "../../auth/identity-context.js";
+import {
+  catalogMediaPublicPath,
+  catalogMediaStorageRoot,
+  resolveInsideCatalogMedia
+} from "./category-media.storage.js";
 
 const payload = z.object({
+  collection: z.enum(["categories", "subcategories", "products"]),
   dataUrl: z.string().max(8_000_000),
   fileName: z.string().trim().min(1).max(180)
 });
@@ -17,7 +23,7 @@ const allowed = new Map([
 ]);
 
 export async function registerCategoryMediaRoutes(app: FastifyInstance) {
-  app.post("/backoffice/catalog/category-images", { bodyLimit: 8_500_000 }, async (request) => {
+  app.post("/backoffice/catalog/media", { bodyLimit: 8_500_000 }, async (request) => {
     const context = identityContext(request);
     const actor = await context.actorUser();
     if (!actor || !["admin", "manager"].includes(actor.role))
@@ -38,9 +44,12 @@ export async function registerCategoryMediaRoutes(app: FastifyInstance) {
         .replace(/^-|-$/gu, "")
         .slice(0, 60) || "category";
     const fileName = `${baseName}-${Date.now().toString(36)}${extension}`;
-    const directory = resolve(process.cwd(), "src/platform/web/public/images/categories");
+    const directory = catalogMediaStorageRoot(input.collection);
     await mkdir(directory, { recursive: true });
-    await writeFile(resolve(directory, fileName), bytes, { flag: "wx" });
-    return ok({ path: `/images/categories/${fileName}` }, { requestId: request.id });
+    await writeFile(resolveInsideCatalogMedia(input.collection, fileName), bytes, { flag: "wx" });
+    return ok(
+      { path: catalogMediaPublicPath(input.collection, fileName) },
+      { requestId: request.id }
+    );
   });
 }

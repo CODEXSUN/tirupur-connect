@@ -55,7 +55,7 @@ export function SupplierProfile({
           <span className="tc-company-logo">{initials}</span>
           <div>
             <span className="tc-verified">
-              <BadgeCheckIcon size={14} /> Tirupur Connect verified
+              <BadgeCheckIcon size={14} /> {supplier.verificationState.replaceAll("_", " ")}
             </span>
             <h2>{supplier.name}</h2>
             <p>{supplier.specialty}</p>
@@ -75,7 +75,11 @@ export function SupplierProfile({
         <Fact icon={FactoryIcon} label="Monthly capacity" value={supplier.capacity} />
         <Fact icon={BoxesIcon} label="Minimum order" value={supplier.moq} />
         <Fact icon={Clock3Icon} label="Typical lead time" value={supplier.leadTime} />
-        <Fact icon={ShieldCheckIcon} label="Verification" value="Approved" />
+        <Fact
+          icon={ShieldCheckIcon}
+          label="Verification"
+          value={supplier.verificationState.replaceAll("_", " ")}
+        />
       </div>
       <div className="tc-company-layout">
         <main>
@@ -83,7 +87,7 @@ export function SupplierProfile({
             <span>Company overview</span>
             <h3>Export-ready knitwear manufacturing</h3>
             <p>
-              {supplier.name} is a verified Tirupur production partner specialising in{" "}
+              {supplier.name} is a published Tirupur business specialising in{" "}
               {supplier.specialty.toLowerCase()}. The company supports sampling, bulk manufacturing,
               quality control and export documentation.
             </p>

@@ -320,7 +320,7 @@ function Overview() {
   return (
     <section className="tc-stack" aria-label="Marketplace overview">
       <div className="tc-stats">
-        <Metric icon={Building2Icon} value="850+" label="Verified manufacturers" />
+        <Metric icon={Building2Icon} value="850+" label="Directory manufacturers" />
         <Metric icon={ShirtIcon} value="4,000+" label="Knitted products" />
         <Metric icon={UsersRoundIcon} value="1,600+" label="Active global buyers" />
         <Metric icon={PackageCheckIcon} value="₹280 Cr+" label="Sourcing opportunities" />
@@ -345,7 +345,7 @@ function Overview() {
       </div>
       <SectionHeading
         eyebrow="Trusted supply"
-        title="Featured verified manufacturers"
+        title="Featured manufacturer profiles"
         copy="Production partners reviewed for capability, compliance and export readiness."
       />
       <div className="tc-supplier-grid">
@@ -712,7 +712,7 @@ function Suppliers() {
   return (
     <section className="tc-stack">
       <SectionHeading
-        eyebrow="Verified network"
+        eyebrow="Business directory"
         title="Find the right manufacturing partner"
         copy="Compare specialist capabilities, export markets and monthly capacity from trusted Tirupur businesses."
       />
@@ -770,7 +770,7 @@ function Suppliers() {
       </div>
       <div className="tc-supplier-results">
         <p>
-          <strong>{filtered.length}</strong> verified{" "}
+          <strong>{filtered.length}</strong> listed{" "}
           {filtered.length === 1 ? "supplier" : "suppliers"} found
         </p>
         {(query || activeFilters > 0) && (
@@ -886,9 +886,9 @@ function RequirementDetail({
       </button>
       <header>
         <div>
-          <span className="tc-live">Live verified opportunity</span>
+          <span className="tc-live">Live buyer opportunity</span>
           <h2>{item.title}</h2>
-          <p>{item.buyer} · Buyer identity verified by Tirupur Connect</p>
+          <p>{item.buyer} · Buyer profile information provided</p>
         </div>
         <strong>{item.quantity}</strong>
       </header>
@@ -1020,7 +1020,7 @@ function RequirementUpsert({
           <h2>Requirement ready to publish</h2>
           <p>Your sourcing brief for {draft.title} is complete.</p>
           <small>
-            Verified suppliers matching {draft.category} will be able to discover and respond to it.
+            Published suppliers matching {draft.category} can discover and respond to it.
           </small>
           <button className="tc-primary" onClick={save} type="button">
             Publish requirement
@@ -1484,7 +1484,8 @@ function CategoryUpsertForm({
       let imagePath = image;
       if (file) {
         const dataUrl = await readFileAsDataUrl(file);
-        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/category-images", {
+        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/media", {
+          collection: "categories",
           dataUrl,
           fileName: file.name
         });
@@ -1601,7 +1602,8 @@ function SubcategoryUpsertForm({
       let imagePath = existingImage;
       if (file) {
         const dataUrl = await readFileAsDataUrl(file);
-        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/category-images", {
+        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/media", {
+          collection: "subcategories",
           dataUrl,
           fileName: file.name
         });
@@ -1731,7 +1733,8 @@ function ProductUpsertForm({
       let imagePath = existingImage;
       if (file) {
         const dataUrl = await readFileAsDataUrl(file);
-        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/category-images", {
+        const uploaded = await apiPost<{ path: string }>("/backoffice/catalog/media", {
+          collection: "products",
           dataUrl,
           fileName: file.name
         });
@@ -1981,7 +1984,7 @@ function SupplierCard({
             .join("")}
         </span>
         <span className="tc-verified">
-          <BadgeCheckIcon size={14} /> Verified
+          <BadgeCheckIcon size={14} /> Profile listed
         </span>
       </div>
       <h3>{name}</h3>
@@ -2041,7 +2044,7 @@ function SupplierProfile({
           <span className="tc-company-logo">{initials}</span>
           <div>
             <span className="tc-verified">
-              <BadgeCheckIcon size={14} /> Tirupur Connect verified
+              <BadgeCheckIcon size={14} /> Profile information
             </span>
             <h2>{supplier.name}</h2>
             <p>{supplier.specialty}</p>
@@ -2069,7 +2072,7 @@ function SupplierProfile({
             <span>Company overview</span>
             <h3>Export-ready knitwear manufacturing</h3>
             <p>
-              {supplier.name} is a verified Tirupur production partner specialising in{" "}
+              {supplier.name} is a listed Tirupur production business specialising in{" "}
               {supplier.specialty.toLowerCase()}. The company supports private-label development,
               sampling, bulk manufacturing, quality control and export documentation for
               international buyers.
@@ -2122,8 +2125,8 @@ function SupplierProfile({
               ))}
             </div>
             <p className="tc-company-note">
-              <ShieldCheckIcon /> Documents verified by Tirupur Connect. Buyers can request current
-              certificates during enquiry.
+              <ShieldCheckIcon /> Documents are available from the business. Buyers can request
+              current certificates during enquiry.
             </p>
           </section>
         </aside>
@@ -2193,7 +2196,7 @@ function CompanyContactUpsert({
               .join("")}
           </span>
           <div>
-            <small>Verified manufacturer</small>
+            <small>Manufacturer profile</small>
             <strong>{supplier.name}</strong>
             <p>{supplier.specialty}</p>
           </div>

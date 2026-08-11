@@ -9,13 +9,15 @@ export async function seedUserModule(database: Kysely<TradesDatabase>) {
   const password = env.INITIAL_ADMIN_PASSWORD.trim();
   if (!email || !password) return;
   const name = env.INITIAL_ADMIN_NAME.trim() || email;
+  const passwordHash = hashPassword(password);
+  const resetDevelopmentPassword = env.NODE_ENV === "development" && env.DEV_AUTO_LOGIN === "1";
   await database
     .insertInto("users")
     .values({
       email,
       is_protected: true,
       name,
-      password_hash: hashPassword(password),
+      password_hash: passwordHash,
       role: "admin",
       status: "active",
       uuid: stable(email)
@@ -23,6 +25,7 @@ export async function seedUserModule(database: Kysely<TradesDatabase>) {
     .onDuplicateKeyUpdate({
       is_protected: true,
       name,
+      ...(resetDevelopmentPassword ? { password_hash: passwordHash } : {}),
       role: "admin",
       status: "active"
     })

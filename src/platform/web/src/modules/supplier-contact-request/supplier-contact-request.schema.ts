@@ -12,7 +12,7 @@ export const supplierContactRequestSchema = z
     phone: z.string().trim().min(6, "Enter a valid phone number."),
     product: z.string().optional(),
     quantity: z.string().optional(),
-    supplierUuid: z.string().length(8),
+    supplierUuid: z.string().uuid(),
     targetMarket: z.string().optional()
   })
   .strict()

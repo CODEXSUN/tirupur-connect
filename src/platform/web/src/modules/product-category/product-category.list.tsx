@@ -1,5 +1,12 @@
-import { EllipsisVerticalIcon } from "lucide-react";
+import {
+  ArrowRightIcon,
+  CircleOffIcon,
+  EllipsisVerticalIcon,
+  PencilIcon,
+  Trash2Icon
+} from "lucide-react";
 import type { ProductCategory } from "./product-category.types";
+
 export function ProductCategoryList({
   items,
   onOpen,
@@ -8,40 +15,47 @@ export function ProductCategoryList({
   onDelete
 }: {
   items: ProductCategory[];
-  onOpen: (item: ProductCategory) => void;
-  onEdit: (item: ProductCategory) => void;
-  onSuspend: (item: ProductCategory) => void;
-  onDelete: (item: ProductCategory) => void;
+  onOpen(item: ProductCategory): void;
+  onEdit(item: ProductCategory): void;
+  onSuspend(item: ProductCategory): void;
+  onDelete(item: ProductCategory): void;
 }) {
   return (
-    <div className="tc-category-list">
+    <div className="tc-category-grid">
       {items.map((item) => (
         <article
-          className={item.status === "suspended" ? "suspended" : ""}
+          className={`tc-category tc-category-manage${item.status === "suspended" ? " is-suspended" : ""}`}
           key={item.uuid}
-          onClick={() => onOpen(item)}
-          role="link"
-          tabIndex={0}
         >
-          <img alt="" src={item.imagePath} />
-          <div>
-            <h3>{item.name}</h3>
-            <p>{item.description}</p>
-            <small>{item.status}</small>
-          </div>
-          <details onClick={(event) => event.stopPropagation()}>
+          <button className="tc-category-open" onClick={() => onOpen(item)} type="button">
+            <span className="tc-category-image">
+              <img alt={`${item.name} category`} src={item.imagePath} />
+            </span>
+            <div>
+              <h3>
+                {item.name}
+                {item.status === "suspended" ? (
+                  <span className="tc-category-status">Suspended</span>
+                ) : null}
+              </h3>
+              <p>{item.description}</p>
+              <small>Open subcategories</small>
+            </div>
+            <ArrowRightIcon />
+          </button>
+          <details className="tc-category-menu">
             <summary aria-label={`Actions for ${item.name}`}>
               <EllipsisVerticalIcon />
             </summary>
             <div>
               <button onClick={() => onEdit(item)} type="button">
-                Edit
+                <PencilIcon /> Edit category
               </button>
               <button onClick={() => onSuspend(item)} type="button">
-                {item.status === "active" ? "Suspend" : "Activate"}
+                <CircleOffIcon /> {item.status === "active" ? "Suspend" : "Reactivate"}
               </button>
               <button className="danger" onClick={() => onDelete(item)} type="button">
-                Delete
+                <Trash2Icon /> Force delete
               </button>
             </div>
           </details>

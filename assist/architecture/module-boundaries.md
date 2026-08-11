@@ -15,3 +15,17 @@ leaf owns its workspace, form, list, services, hooks, schemas, and types. The Ti
 composes marketplace leaves and Platform administration.
 
 External sales and identity integrations are outside this repository.
+
+## Required Delivery Order
+
+1. Business Directory and organization membership.
+2. Business Verification with persisted evidence and decisions.
+3. Deterministic RFQ matching and lead projection.
+4. Optional semantic matching through a published matching contract.
+
+The Business Directory module owns organizations, memberships, profiles, facilities, capabilities,
+and public directory projections. The Business Verification module owns applications, evidence,
+review decisions, and verification state. Neither module can import private files from the other.
+
+The MariaDB outbox is the durable event boundary. Redis can deliver or cache an event, but it cannot
+be the system of record. A business write and its event must commit in one database transaction.

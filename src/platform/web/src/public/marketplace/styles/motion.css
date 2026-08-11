@@ -16,8 +16,12 @@
 }
 
 @keyframes tc-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 @keyframes tc-scale-in {
@@ -43,8 +47,13 @@
 
 /* ── Counter pulse ───────────────────────────────────── */
 @keyframes tc-counter-pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.7; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
 }
 
 /* ── Thread weave (SVG stroke) ───────────────────────── */
@@ -83,7 +92,8 @@
 
 /* ── Floating pulse dot ──────────────────────────────── */
 @keyframes tc-pulse-dot {
-  0%, 100% {
+  0%,
+  100% {
     opacity: 1;
     transform: scale(1);
   }
@@ -95,8 +105,13 @@
 
 /* ── Gentle float ────────────────────────────────────── */
 @keyframes tc-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-8px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
 }
 
 /* ── Line-by-line text assembly ──────────────────────── */
@@ -115,8 +130,12 @@
 
 /* ── Horizontal marquee ──────────────────────────────── */
 @keyframes tc-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
 }
 
 /* ── Utility classes ─────────────────────────────────── */

@@ -54,7 +54,7 @@ export function SupplierContactRequestForm({
             .join("")}
         </span>
         <div>
-          <small>Verified manufacturer</small>
+          <small>Published manufacturer</small>
           <strong>{supplier.name}</strong>
         </div>
       </div>

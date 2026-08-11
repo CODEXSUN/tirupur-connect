@@ -131,7 +131,13 @@ require_file "$RUNTIME_ENV"
 require_file "$DEPLOY_ENV"
 require_file "$COMPOSE_FILE"
 
-for key in DB_NAME DB_USER DB_PASSWORD TRADES_REDIS_URL JWT_SECRET INITIAL_ADMIN_EMAIL INITIAL_ADMIN_PASSWORD; do
+mkdir -p \
+  "$ROOT_DIR/storage/app/public/catalog/categories" \
+  "$ROOT_DIR/storage/app/public/catalog/subcategories" \
+  "$ROOT_DIR/storage/app/public/catalog/products" \
+  "$ROOT_DIR/storage/app/private/catalog"
+
+for key in DB_NAME DB_USER DB_PASSWORD REDIS_ENABLED REDIS_URL JWT_SECRET INITIAL_ADMIN_EMAIL INITIAL_ADMIN_PASSWORD; do
   require_setting "$RUNTIME_ENV" "$key"
 done
 for key in \
@@ -251,6 +257,8 @@ old_web_image="$(docker inspect --format '{{.Image}}' "$web_container")"
 
 echo "Building the verification, API, and Web images."
 compose build verify api web
+compose run --rm --no-deps --user root api sh -c \
+  'mkdir -p storage/app/public/catalog/categories storage/app/public/catalog/subcategories storage/app/public/catalog/products storage/app/private/catalog && chown -R node:node storage'
 
 mkdir -p "$BACKUP_DIR"
 resolved_backup_dir="$(cd "$BACKUP_DIR" && pwd -P)"

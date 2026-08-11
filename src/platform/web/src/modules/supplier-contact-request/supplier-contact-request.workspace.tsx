@@ -45,7 +45,7 @@ export function SupplierContactRequestWorkspace({
         <p>
           {enquiry
             ? "Share the product, volume and delivery context needed for a useful response."
-            : "Choose a convenient time for the verified manufacturer to call."}
+            : "Choose a convenient time for the published manufacturer to call."}
         </p>
       </header>
       <SupplierContactRequestForm

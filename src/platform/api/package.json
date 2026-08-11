@@ -1,15 +1,20 @@
 {
   "name": "@tirupur-connect/platform-api",
-  "version": "1.0.22",
+  "version": "1.0.23",
   "private": true,
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "lint": "eslint src --ext .ts"
+    "lint": "eslint src --ext .ts",
+    "test:e2e:business-directory": "tsx src/modules/business-directory/business-directory.e2e.ts",
+    "test:e2e:business-verification": "tsx src/modules/business-verification/business-verification.e2e.ts",
+    "test:e2e:audit-log": "tsx src/modules/audit-log/audit-log.e2e.ts",
+    "test:e2e:catalog-drilldown": "tsx src/modules/product/product.e2e.ts",
+    "test:e2e:category-media": "tsx src/modules/category-media/category-media.e2e.ts"
   },
   "dependencies": {
-    "@codexsun/framework": "1.0.22",
+    "@codexsun/framework": "1.0.23",
     "fastify": "^5.11.0",
     "kysely": "^0.29.4",
     "mysql2": "^3.23.2",

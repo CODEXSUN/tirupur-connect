@@ -12,20 +12,28 @@ import { userRoleModule } from "./modules/user-role/index.js";
 import { userModule } from "./modules/user/index.js";
 import { sourcingRequirementModule } from "./modules/sourcing-requirement/index.js";
 import { categoryMediaModule } from "./modules/category-media/index.js";
-import { supplierModule } from "./modules/supplier/index.js";
 import { supplierContactRequestModule } from "./modules/supplier-contact-request/index.js";
 import { searchAlertModule } from "./modules/search-alert/index.js";
 import { productCategoryModule } from "./modules/product-category/index.js";
+import { businessDirectoryModule } from "./modules/business-directory/index.js";
+import { businessVerificationModule } from "./modules/business-verification/index.js";
+import { auditLogModule } from "./modules/audit-log/index.js";
+import { productSubcategoryModule } from "./modules/product-subcategory/index.js";
+import { productModule } from "./modules/product/index.js";
 
 const modules = [
   categoryMediaModule,
+  auditLogModule,
   userModule,
   roleModule,
   permissionModule,
   userRoleModule,
   rolePermissionModule,
-  supplierModule,
+  businessDirectoryModule,
+  businessVerificationModule,
   productCategoryModule,
+  productSubcategoryModule,
+  productModule,
   searchAlertModule,
   supplierContactRequestModule,
   sourcingRequirementModule
@@ -54,12 +62,11 @@ export async function createApp() {
         },
         status: "ok"
       })
-    },
-    {
-      name: "shared-redis",
-      check: async () => ({ details: await checkRedis(env.TRADES_REDIS_URL), status: "ok" })
     }
   ];
+  if (env.REDIS_ENABLED === "1") {
+    healthChecks.push({ name: "shared-redis", check: checkSharedRedis });
+  }
 
   registerRequestLogging(app);
   registerHealthRoute(app, healthChecks);
@@ -75,6 +82,18 @@ export async function createApp() {
   console.info("[tirupur-connect.boot] bootstrap completed");
 
   return app;
+}
+
+async function checkSharedRedis() {
+  try {
+    if (!env.REDIS_URL) throw new Error("REDIS_URL is not configured.");
+    return { details: await checkRedis(env.REDIS_URL), status: "ok" as const };
+  } catch (error) {
+    return {
+      details: { reason: error instanceof Error ? error.message : "Redis health check failed" },
+      status: "down" as const
+    };
+  }
 }
 
 function platformWebOrigins() {

@@ -76,7 +76,7 @@ export function SupplierWorkspace() {
   return (
     <section className="tc-stack">
       <header className="tc-section-heading">
-        <span>Verified network</span>
+        <span>Published business directory</span>
         <h2>Find the right manufacturing partner</h2>
         <p>Database-backed supplier capability, export market and production capacity discovery.</p>
       </header>
@@ -137,7 +137,7 @@ export function SupplierWorkspace() {
       </div>
       <div className="tc-supplier-results">
         <p>
-          <strong>{filtered.length}</strong> verified suppliers found
+          <strong>{filtered.length}</strong> published suppliers found
         </p>
       </div>
       {query.isLoading ? (

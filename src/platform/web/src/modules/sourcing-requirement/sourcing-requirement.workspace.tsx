@@ -43,7 +43,7 @@ export function SourcingRequirementWorkspace() {
         </button>
         <header>
           <div>
-            <span className="tc-live">{selected.status} verified opportunity</span>
+            <span className="tc-live">{selected.status} opportunity</span>
             <h2>{selected.title}</h2>
             <p>{selected.buyerEmail}</p>
           </div>

@@ -3,6 +3,7 @@ import tailwindcss from "@tailwindcss/vite";
 import { parse } from "dotenv";
 import { defineConfig } from "vite";
 import { readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { requireEnvNumber, requireEnvValue } from "@codexsun/framework/env";
@@ -124,10 +125,10 @@ export default defineConfig(({ command, mode }) => {
     },
     define: {
       __APP_VERSION__: JSON.stringify(rootPackage.version),
-      "import.meta.env.VITE_DEV_AUTO_LOGIN": JSON.stringify(runtimeEnv.DEV_AUTO_LOGIN ?? "0"),
+      __DEV_AUTO_LOGIN__: JSON.stringify(runtimeEnv.DEV_AUTO_LOGIN ?? "0"),
       "import.meta.env.VITE_PLATFORM_API_URL": JSON.stringify("/api/platform")
     },
-    plugins: [reactRefreshPreamble(), tailwindcss(), react()],
+    plugins: [reactRefreshPreamble(), tailwindcss(), react(), excludeRuntimeStorageFromBuild()],
     resolve: {
       dedupe: ["@tanstack/react-query", "react", "react-dom"]
     },
@@ -163,6 +164,18 @@ export default defineConfig(({ command, mode }) => {
       : {})
   };
 });
+
+function excludeRuntimeStorageFromBuild() {
+  return {
+    name: "tirupur-connect:exclude-runtime-storage",
+    async closeBundle() {
+      await rm(resolve(repositoryDir, "dist/platform/web/storage"), {
+        force: true,
+        recursive: true
+      });
+    }
+  };
+}
 
 function reactRefreshPreamble() {
   return {

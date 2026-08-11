@@ -19,8 +19,9 @@
   border-radius: var(--radius-full);
   max-width: calc(var(--container-max) - var(--space-8));
   width: calc(100% - var(--space-8));
-  transition: background var(--duration-normal) var(--ease-out-expo),
-              box-shadow var(--duration-normal) var(--ease-out-expo);
+  transition:
+    background var(--duration-normal) var(--ease-out-expo),
+    box-shadow var(--duration-normal) var(--ease-out-expo);
 }
 
 .tc-nav.scrolled {
@@ -109,8 +110,9 @@
   font-weight: 600;
   border-radius: var(--radius-full);
   text-decoration: none;
-  transition: background var(--duration-fast) ease,
-              transform var(--duration-fast) ease;
+  transition:
+    background var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 }
 
 .tc-nav-cta:hover {

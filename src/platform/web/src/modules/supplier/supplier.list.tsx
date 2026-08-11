@@ -26,7 +26,7 @@ export function SupplierList({
                 .join("")}
             </span>
             <span className="tc-verified">
-              <BadgeCheckIcon size={14} /> Verified
+              <BadgeCheckIcon size={14} /> {supplier.verificationState.replaceAll("_", " ")}
             </span>
           </div>
           <h3>{supplier.name}</h3>

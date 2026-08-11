@@ -1,13 +1,6 @@
 import { motion } from "framer-motion";
 
-const threadColors = [
-  "#B58A42",
-  "#d4a853",
-  "#88837d",
-  "#b5b0a8",
-  "#2d5a27",
-  "#0c0c0e"
-];
+const threadColors = ["#B58A42", "#d4a853", "#88837d", "#b5b0a8", "#2d5a27", "#0c0c0e"];
 
 function generateThreads(count: number) {
   const threads = [];

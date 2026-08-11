@@ -46,12 +46,17 @@ export function tokenExpiresAt(token = getToken()): number | null {
   }
 }
 
-export function redirectToLoginForExpiredSession(): void {
+export function redirectToLoginForExpiredSession(loginPath = "/login"): void {
   clearToken();
   try {
     sessionStorage.setItem(SESSION_EXPIRED_WARNING_KEY, "1");
   } catch {}
-  window.location.replace("/login");
+  window.location.replace(loginPath);
+}
+
+export function redirectToLogin(loginPath = "/login"): void {
+  clearToken();
+  window.location.replace(loginPath);
 }
 
 export function hasSessionExpiredWarning(): boolean {

@@ -19,16 +19,32 @@ export function FloatingNav() {
         Tirupur Connect
       </Link>
       <ul className="tc-nav-links">
-        <li><a href="#categories">Marketplace</a></li>
-        <li><a href="#suppliers">Suppliers</a></li>
-        <li><a href="#process">Buy Requirements</a></li>
-        <li><a href="#events">Events</a></li>
-        <li><a href="#insights">Insights</a></li>
-        <li><a href="#advantage">About</a></li>
+        <li>
+          <a href="#categories">Marketplace</a>
+        </li>
+        <li>
+          <a href="#suppliers">Suppliers</a>
+        </li>
+        <li>
+          <a href="#process">Buy Requirements</a>
+        </li>
+        <li>
+          <a href="#events">Events</a>
+        </li>
+        <li>
+          <a href="#insights">Insights</a>
+        </li>
+        <li>
+          <a href="#advantage">About</a>
+        </li>
       </ul>
       <div className="tc-nav-actions">
-        <Link className="tc-nav-login" to="/login">Login</Link>
-        <Link className="tc-nav-cta" to="/join">Join Free →</Link>
+        <Link className="tc-nav-login" to="/login">
+          Login
+        </Link>
+        <Link className="tc-nav-cta" to="/join">
+          Join Free →
+        </Link>
       </div>
     </nav>
   );

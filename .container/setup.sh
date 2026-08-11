@@ -187,16 +187,17 @@ prepare_runtime_environment() {
   set_file_value "$RUNTIME_ENV" NODE_ENV production
   set_file_value "$RUNTIME_ENV" AUTH_MODE jwt
   set_file_value "$RUNTIME_ENV" DEV_AUTO_LOGIN 0
-  set_file_value "$RUNTIME_ENV" VITE_DEV_AUTO_LOGIN 0
+  set_file_value "$RUNTIME_ENV" REDIS_ENABLED 1
   set_file_value "$RUNTIME_ENV" DB_DRIVER mariadb
   database_host="$(file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_CONTAINER_NAME cxapp-mariadb)"
-  redis_url="$(file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_URL redis://cxapp-redis:6379/0)"
+  redis_url="$(file_value "$DEPLOY_ENV" REDIS_URL redis://cxapp-redis:6379/0)"
   set_file_value "$RUNTIME_ENV" DB_HOST "$database_host"
   set_file_value "$RUNTIME_ENV" DB_PORT 3306
   set_file_value "$RUNTIME_ENV" DB_USER "$(file_value "$DEPLOY_ENV" DB_USER)"
   set_file_value "$RUNTIME_ENV" DB_PASSWORD "$(file_value "$DEPLOY_ENV" DB_PASSWORD)"
   set_file_value "$RUNTIME_ENV" DB_NAME "$(file_value "$DEPLOY_ENV" DB_NAME)"
-  set_file_value "$RUNTIME_ENV" TRADES_REDIS_URL "$redis_url"
+  set_file_value "$RUNTIME_ENV" REDIS_URL "$redis_url"
+  set_file_value "$RUNTIME_ENV" STORAGE_ROOT storage/app
   set_file_value "$RUNTIME_ENV" PLATFORM_API_PORT \
     "$(file_value "$DEPLOY_ENV" TRADES_API_INTERNAL_PORT 7320)"
   set_file_value "$RUNTIME_ENV" PLATFORM_WEB_PORT \
@@ -205,6 +206,14 @@ prepare_runtime_environment() {
   set_file_value "$RUNTIME_ENV" TRADES_DB_RESET_CONFIRM ""
   set_file_value "$RUNTIME_ENV" TRADES_ALLOW_PRODUCTION_DB_RESET 0
   chmod 600 "$RUNTIME_ENV" 2>/dev/null || true
+}
+
+prepare_media_storage() {
+  mkdir -p \
+    "$ROOT_DIR/storage/app/public/catalog/categories" \
+    "$ROOT_DIR/storage/app/public/catalog/subcategories" \
+    "$ROOT_DIR/storage/app/public/catalog/products" \
+    "$ROOT_DIR/storage/app/private/catalog"
 }
 
 ensure_runtime_environment_file() {
@@ -230,7 +239,9 @@ validate_runtime_environment() {
     DB_USER \
     DB_PASSWORD \
     DB_NAME \
-    TRADES_REDIS_URL \
+    STORAGE_ROOT \
+    REDIS_ENABLED \
+    REDIS_URL \
     JWT_SECRET \
     INITIAL_ADMIN_EMAIL \
     INITIAL_ADMIN_PASSWORD \
@@ -286,7 +297,7 @@ prepare_shared_infrastructure() {
     set_file_value "$DEPLOY_ENV" TRADES_SHARED_MARIADB_ROOT_PASSWORD "$root_password"
     set_file_value "$DEPLOY_ENV" TRADES_NETWORK "$network"
     encoded_password="$(node -e 'process.stdout.write(encodeURIComponent(process.argv[1]))' "$redis_password")"
-    set_file_value "$DEPLOY_ENV" TRADES_SHARED_REDIS_URL "redis://:${encoded_password}@${redis}:6379/0"
+    set_file_value "$DEPLOY_ENV" REDIS_URL "redis://:${encoded_password}@${redis}:6379/0"
     echo "Synchronized protected MariaDB and Redis settings from the CXApp deployment environment."
   fi
   safe_docker_name "$mariadb"
@@ -475,6 +486,7 @@ docker compose version >/dev/null 2>&1 || {
 }
 
 ensure_runtime_environment_file
+prepare_media_storage
 prepare_deploy_environment
 configure_deploy_environment
 configure_shared_infrastructure
@@ -509,6 +521,8 @@ case "${confirmation:-Y}" in
 esac
 
 compose build api web
+compose run --rm --no-deps --user root api sh -c \
+  'mkdir -p storage/app/public/catalog/categories storage/app/public/catalog/subcategories storage/app/public/catalog/products storage/app/private/catalog && chown -R node:node storage'
 connect_shared_infrastructure
 reconcile_database_user
 compose up -d api web --no-build --no-deps --force-recreate --wait --wait-timeout 300

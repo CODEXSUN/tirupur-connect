@@ -13,6 +13,11 @@ assertOrdered(databaseFile, database, [
   "migrateUserModule(db)",
   "migrateUserRoleModule(db)",
   "migrateRolePermissionModule(db)",
+  "migrateAuditLogModule(db)",
+  "migrateBusinessDirectoryModule(db)",
+  "migrateBusinessVerificationModule(db)",
+  "migrateProductSubcategoryModule(db)",
+  "migrateProductModule(db)",
   "migrateSourcingRequirementModule(db)"
 ]);
 assertOrdered(databaseFile, database, [
@@ -20,7 +25,10 @@ assertOrdered(databaseFile, database, [
   "seedPermissionModule(db)",
   "seedUserModule(db)",
   "seedUserRoleModule(db)",
-  "seedRolePermissionModule(db)"
+  "seedRolePermissionModule(db)",
+  "seedAuditLogModule(db)",
+  "seedBusinessDirectoryModule(db)",
+  "seedBusinessVerificationModule(db)"
 ]);
 
 const expectedTables = [
@@ -42,7 +50,9 @@ if (!database.includes("tradesDatabaseName()")) {
   throw new Error(`${databaseFile}: single database selection is missing`);
 }
 
-console.info("Database lifecycle verified: Platform identity followed by B2B sourcing.");
+console.info(
+  "Database lifecycle verified: Platform identity, audit, Business Directory, Business Verification, and B2B sourcing."
+);
 
 function assertOrdered(file, source, tokens) {
   let previous = -1;

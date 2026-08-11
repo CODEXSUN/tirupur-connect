@@ -42,6 +42,15 @@ Search for:
 
 ## Implement inside the owner
 
+Apply these Tirupur Connect rules:
+
+- MariaDB is the product database and transactional outbox store.
+- Redis is optional. Business writes and event durability must work when Redis is off.
+- Business Directory owns organizations, memberships, profiles, facilities, capabilities, and public directory projections.
+- Business Verification owns applications, evidence, review decisions, and evidence-backed verification states.
+- Deterministic matching must exist before any semantic matching adapter.
+- Historical Trades migrations remain upgrade history and must not cause retired module composition.
+
 Reduced synchronous backend CRUD modules own:
 
 ```text

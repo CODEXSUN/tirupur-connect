@@ -11,6 +11,7 @@ const pageTitles: Record<string, string> = {
   "/admin": "Admin Desk",
   "/admin/login": "Staff Admin Login",
   "/app": "Application Desk",
+  "/backoffice": "Back Office Desk",
   "/login": "App Login",
   "/sa": "Super Admin Desk",
   "/sa/login": "Super Admin Login",

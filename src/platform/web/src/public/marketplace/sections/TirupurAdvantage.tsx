@@ -23,9 +23,9 @@ export function TirupurAdvantage() {
               <span className="tc-text-accent">of Knitwear.</span>
             </h2>
             <p>
-              Built over 40 years. Trusted by the world. Connect directly with
-              the people, production depth and responsible manufacturing that
-              make Tirupur one of the world's most trusted knitwear destinations.
+              Built over 40 years. Trusted by the world. Connect directly with the people,
+              production depth and responsible manufacturing that make Tirupur one of the world's
+              most trusted knitwear destinations.
             </p>
             <Link className="tc-advantage-link" to="/join">
               Build your business profile <ArrowRightIcon size={16} />

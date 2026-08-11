@@ -26,7 +26,13 @@ export async function seedRolePermissionModule(database: Kysely<TradesDatabase>)
   }
 
   const b2bDefaults: Record<string, string[]> = {
-    auditor: ["b2b.requirement.view", "b2b.supplier.view", "b2b.product-category.view"],
+    auditor: [
+      "b2b.requirement.view",
+      "b2b.supplier.view",
+      "b2b.product-category.view",
+      "b2b.directory.view",
+      "b2b.verification.view"
+    ],
     manager: businessPermissions(),
     staff: businessPermissions().filter((key) => key !== "b2b.requirement.moderate"),
     user: [
@@ -34,7 +40,13 @@ export async function seedRolePermissionModule(database: Kysely<TradesDatabase>)
       "b2b.requirement.create",
       "b2b.supplier.view",
       "b2b.supplier-contact.create",
-      "b2b.product-category.view"
+      "b2b.product-category.view",
+      "b2b.directory.view",
+      "b2b.directory.create",
+      "b2b.directory.update",
+      "b2b.directory.publish",
+      "b2b.verification.view",
+      "b2b.verification.submit"
     ]
   };
   for (const [roleKey, permissionKeys] of Object.entries(b2bDefaults)) {
@@ -68,7 +80,13 @@ function businessPermissions() {
     ...["view", "create", "update", "delete"].map((action) => `b2b.search-alert.${action}`),
     ...["view", "create", "update", "suspend", "delete"].map(
       (action) => `b2b.product-category.${action}`
-    )
+    ),
+    ...["view", "create", "update", "suspend", "delete"].map(
+      (action) => `b2b.product-subcategory.${action}`
+    ),
+    ...["view", "create", "update", "suspend", "delete"].map((action) => `b2b.product.${action}`),
+    ...["view", "create", "update", "publish"].map((action) => `b2b.directory.${action}`),
+    ...["view", "submit", "review", "decide"].map((action) => `b2b.verification.${action}`)
   ];
 }
 

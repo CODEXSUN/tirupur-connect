@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { PlusIcon } from "lucide-react";
+import { ChevronLeftIcon, PlusIcon } from "lucide-react";
+import { ProductSubcategoryWorkspace } from "../product-subcategory";
 import { ProductCategoryForm } from "./product-category.form";
 import {
   useCreateProductCategory,
@@ -11,70 +12,100 @@ import {
 import { ProductCategoryList } from "./product-category.list";
 import type { ProductCategory } from "./product-category.types";
 export function ProductCategoryWorkspace() {
-  const query = useProductCategories();
+  const categories = useProductCategories();
   const create = useCreateProductCategory();
   const update = useUpdateProductCategory();
-  const status = useSetProductCategoryStatus();
-  const remove = useDeleteProductCategory();
-  const [editing, setEditing] = useState<ProductCategory | null | undefined>(undefined);
-  if (editing !== undefined)
+  const categoryStatus = useSetProductCategoryStatus();
+  const categoryDelete = useDeleteProductCategory();
+  const [categoryForm, setCategoryForm] = useState<ProductCategory | null | undefined>();
+  const [selectedCategory, setSelectedCategory] = useState<ProductCategory | null>(null);
+  if (categoryForm !== undefined)
     return (
-      <section className="tc-stack tc-centered-workspace">
-        <button className="tc-back-button" onClick={() => setEditing(undefined)} type="button">
-          ← Back to categories
-        </button>
-        <header className="tc-section-heading">
-          <span>Product discovery</span>
-          <h1>{editing ? "Edit category" : "Create a new category"}</h1>
-          <p>Maintain this marketplace category in its owned catalog record.</p>
-        </header>
+      <Upsert
+        title={categoryForm ? "Edit category" : "Create a new category"}
+        back="Back to categories"
+        onBack={() => setCategoryForm(undefined)}
+      >
         <ProductCategoryForm
           busy={create.isPending || update.isPending}
-          {...(editing ? { initial: editing } : {})}
-          onCancel={() => setEditing(undefined)}
+          {...(categoryForm ? { initial: categoryForm } : {})}
+          onCancel={() => setCategoryForm(undefined)}
           onSave={(input) =>
-            editing
+            categoryForm
               ? update.mutate(
-                  { uuid: editing.uuid, input },
-                  { onSuccess: () => setEditing(undefined) }
+                  { uuid: categoryForm.uuid, input },
+                  { onSuccess: () => setCategoryForm(undefined) }
                 )
-              : create.mutate(input, { onSuccess: () => setEditing(undefined) })
+              : create.mutate(input, { onSuccess: () => setCategoryForm(undefined) })
           }
         />
-      </section>
+      </Upsert>
+    );
+  if (selectedCategory)
+    return (
+      <ProductSubcategoryWorkspace
+        category={selectedCategory}
+        onBack={() => setSelectedCategory(null)}
+      />
     );
   return (
     <section className="tc-stack">
       <header className="tc-section-heading tc-section-heading-action">
         <div>
-          <span>Product discovery</span>
-          <h1>Knitted garment categories</h1>
-          <p>Explore Tirupur's manufacturing capability across apparel, fabrics and processes.</p>
+          <h1>Product categories</h1>
+          <p>Create and manage product categories.</p>
         </div>
-        <button className="tc-primary" onClick={() => setEditing(null)} type="button">
+        <button className="tc-primary" onClick={() => setCategoryForm(null)} type="button">
           <PlusIcon /> Add category
         </button>
       </header>
-      {query.isLoading ? (
-        <p>Loading categories…</p>
-      ) : query.error ? (
-        <button onClick={() => void query.refetch()} type="button">
-          Retry loading categories
-        </button>
-      ) : (
-        <ProductCategoryList
-          items={query.data ?? []}
-          onOpen={(item) => window.location.assign(`/app/connect/categories?category=${item.uuid}`)}
-          onEdit={setEditing}
-          onSuspend={(item) =>
-            status.mutate({
-              uuid: item.uuid,
-              status: item.status === "active" ? "suspended" : "active"
-            })
-          }
-          onDelete={(item) => remove.mutate(item.uuid)}
-        />
-      )}
+      <ProductCategoryList
+        items={categories.data ?? []}
+        onOpen={setSelectedCategory}
+        onEdit={setCategoryForm}
+        onSuspend={(i) =>
+          categoryStatus.mutate({
+            uuid: i.uuid,
+            status: i.status === "active" ? "suspended" : "active"
+          })
+        }
+        onDelete={(i) => window.confirm(`Force delete ${i.name}?`) && categoryDelete.mutate(i.uuid)}
+      />
     </section>
+  );
+}
+function Upsert({
+  title,
+  back,
+  onBack,
+  children
+}: {
+  title: string;
+  back: string;
+  onBack(): void;
+  children: React.ReactNode;
+}) {
+  return (
+    <section className="tc-stack tc-category-upsert-page">
+      <button className="tc-back-button" onClick={onBack} type="button">
+        <ChevronLeftIcon />
+        {back}
+      </button>
+      <Heading
+        eyebrow="Product discovery"
+        title={title}
+        copy="Maintain this catalog record and its marketplace image."
+      />
+      {children}
+    </section>
+  );
+}
+function Heading({ eyebrow, title, copy }: { eyebrow: string; title: string; copy: string }) {
+  return (
+    <header className="tc-section-heading">
+      <span>{eyebrow}</span>
+      <h2>{title}</h2>
+      <p>{copy}</p>
+    </header>
   );
 }

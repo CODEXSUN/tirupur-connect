@@ -1,3 +1,6 @@
+import { getTradesDatabase } from "./trades-database.js";
+import { AuditLogRepository } from "../modules/audit-log/index.js";
+
 export async function recordAuditEvent(input: {
   action: string;
   actorEmail: string;
@@ -6,5 +9,5 @@ export async function recordAuditEvent(input: {
   recordLabel?: string;
   recordUuid?: string | null;
 }) {
-  console.info("[audit]", input);
+  await new AuditLogRepository(getTradesDatabase()).append(input);
 }

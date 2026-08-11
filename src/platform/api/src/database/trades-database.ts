@@ -15,7 +15,7 @@ import { migrateRolePermissionModule } from "../modules/role-permission/role-per
 import { seedRolePermissionModule } from "../modules/role-permission/role-permission.seed.js";
 import { migrateSourcingRequirementModule } from "../modules/sourcing-requirement/index.js";
 import { seedSourcingRequirementModule } from "../modules/sourcing-requirement/index.js";
-import { migrateSupplierModule, seedSupplierModule } from "../modules/supplier/index.js";
+import { migrateSupplierModule } from "../modules/supplier/index.js";
 import {
   migrateSupplierContactRequestModule,
   seedSupplierContactRequestModule
@@ -25,8 +25,22 @@ import {
   migrateProductCategoryModule,
   seedProductCategoryModule
 } from "../modules/product-category/index.js";
+import {
+  migrateBusinessDirectoryModule,
+  seedBusinessDirectoryModule
+} from "../modules/business-directory/index.js";
+import {
+  migrateBusinessVerificationModule,
+  seedBusinessVerificationModule
+} from "../modules/business-verification/index.js";
 import { assertDatabaseName, quoteIdentifier } from "./database-utils.js";
 import type { TradesDatabase } from "./schema.js";
+import { migrateAuditLogModule, seedAuditLogModule } from "../modules/audit-log/index.js";
+import {
+  migrateProductSubcategoryModule,
+  seedProductSubcategoryModule
+} from "../modules/product-subcategory/index.js";
+import { migrateProductModule, seedProductModule } from "../modules/product/index.js";
 
 let database: Kysely<TradesDatabase> | null = null;
 let bootstrapped = false;
@@ -37,7 +51,12 @@ export const tradesMigrationOrder = Object.freeze([
   "identity.user",
   "identity.user-role",
   "identity.role-permission",
+  "platform.audit-log",
+  "b2b.business-directory",
+  "b2b.business-verification",
   "b2b.product-category",
+  "b2b.product-subcategory",
+  "b2b.product",
   "b2b.supplier",
   "b2b.supplier-contact-request",
   "b2b.search-alert",
@@ -50,8 +69,12 @@ export const tradesSeedOrder = Object.freeze([
   "identity.user",
   "identity.user-role",
   "identity.role-permission",
+  "platform.audit-log",
+  "b2b.business-directory",
+  "b2b.business-verification",
   "b2b.product-category",
-  "b2b.supplier",
+  "b2b.product-subcategory",
+  "b2b.product",
   "b2b.supplier-contact-request",
   "b2b.search-alert",
   "b2b.sourcing-requirement"
@@ -136,7 +159,12 @@ export async function migrateTradesDatabase() {
   await migrateUserModule(db);
   await migrateUserRoleModule(db);
   await migrateRolePermissionModule(db);
+  await migrateAuditLogModule(db);
+  await migrateBusinessDirectoryModule(db);
+  await migrateBusinessVerificationModule(db);
   await migrateProductCategoryModule(db);
+  await migrateProductSubcategoryModule(db);
+  await migrateProductModule(db);
   await migrateSupplierModule(db);
   await migrateSupplierContactRequestModule(db);
   await migrateSearchAlertModule(db);
@@ -151,8 +179,12 @@ export async function seedTradesDatabase() {
   await seedUserModule(db);
   await seedUserRoleModule(db);
   await seedRolePermissionModule(db);
+  await seedAuditLogModule(db);
+  await seedBusinessDirectoryModule(db);
+  await seedBusinessVerificationModule(db);
   await seedProductCategoryModule(db);
-  await seedSupplierModule(db);
+  await seedProductSubcategoryModule(db);
+  await seedProductModule(db);
   await seedSupplierContactRequestModule(db);
   await seedSearchAlertModule(db);
   await seedSourcingRequirementModule(db);
@@ -165,6 +197,11 @@ async function recordBusinessMigrations(db: Kysely<TradesDatabase>) {
     .values(
       [
         "b2b.product-category",
+        "b2b.product-subcategory",
+        "b2b.product",
+        "platform.audit-log",
+        "b2b.business-directory",
+        "b2b.business-verification",
         "b2b.supplier",
         "b2b.supplier-contact-request",
         "b2b.search-alert",

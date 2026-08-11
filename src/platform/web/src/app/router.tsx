@@ -10,6 +10,12 @@ const HealthPage = lazy(() =>
 const LoginPage = lazy(() =>
   import("../public/login/LoginPage").then((module) => ({ default: module.LoginPage }))
 );
+const AdminLoginPage = lazy(() =>
+  import("../public/login/LoginPage").then((module) => ({ default: module.AdminLoginPage }))
+);
+const SuperAdminLoginPage = lazy(() =>
+  import("../public/login/LoginPage").then((module) => ({ default: module.SuperAdminLoginPage }))
+);
 const PublicMarketplace = lazy(() =>
   import("../public/marketplace").then((module) => ({ default: module.PublicMarketplace }))
 );
@@ -33,6 +39,12 @@ const routeTree = rootRoute.addChildren([
   createRoute({ component: JoinMarketplace, getParentRoute: () => rootRoute, path: "/join" }),
   createRoute({ component: HealthPage, getParentRoute: () => rootRoute, path: "/status" }),
   createRoute({ component: LoginPage, getParentRoute: () => rootRoute, path: "/login" }),
+  createRoute({ component: AdminLoginPage, getParentRoute: () => rootRoute, path: "/admin/login" }),
+  createRoute({
+    component: SuperAdminLoginPage,
+    getParentRoute: () => rootRoute,
+    path: "/sa/login"
+  }),
   createRoute({
     component: BackOfficeDesk,
     getParentRoute: () => rootRoute,

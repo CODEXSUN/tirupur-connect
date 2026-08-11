@@ -26,6 +26,7 @@ const permissionKeys = [
   "identity.role-permission.assign",
   "identity.role-permission.update",
   "identity.role-permission.remove",
+  "platform.audit.view",
   "b2b.requirement.view",
   "b2b.requirement.create",
   "b2b.requirement.update",
@@ -41,7 +42,25 @@ const permissionKeys = [
   "b2b.product-category.create",
   "b2b.product-category.update",
   "b2b.product-category.suspend",
-  "b2b.product-category.delete"
+  "b2b.product-category.delete",
+  "b2b.product-subcategory.view",
+  "b2b.product-subcategory.create",
+  "b2b.product-subcategory.update",
+  "b2b.product-subcategory.suspend",
+  "b2b.product-subcategory.delete",
+  "b2b.product.view",
+  "b2b.product.create",
+  "b2b.product.update",
+  "b2b.product.suspend",
+  "b2b.product.delete",
+  "b2b.directory.view",
+  "b2b.directory.create",
+  "b2b.directory.update",
+  "b2b.directory.publish",
+  "b2b.verification.view",
+  "b2b.verification.submit",
+  "b2b.verification.review",
+  "b2b.verification.decide"
 ] as const;
 
 export async function seedPermissionModule(database: Kysely<TradesDatabase>) {

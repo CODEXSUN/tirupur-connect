@@ -30,6 +30,8 @@ import {
 } from "lucide-react";
 import { AuthGate } from "../../shared/auth/AuthGate";
 import { getToken, logout } from "../../shared/api/platform-api";
+import { BusinessVerificationReviewWorkspace } from "../../modules/business-verification";
+import { AuditLogWorkspace } from "../../modules/audit-log";
 
 type Mode = "backoffice" | "super";
 type OpsPage =
@@ -42,7 +44,8 @@ type OpsPage =
   | "support"
   | "moderation"
   | "analytics"
-  | "settings";
+  | "settings"
+  | "audit";
 
 export function BackOfficeDesk() {
   return <ManagementDesk mode="backoffice" />;
@@ -53,6 +56,7 @@ export function SuperAdminDesk() {
 
 function ManagementDesk({ mode }: { mode: Mode }) {
   const navigate = useNavigate();
+  const loginPath = mode === "super" ? "/sa/login" : "/admin/login";
   const [page, setPage] = useState<OpsPage>("overview");
   const [mobile, setMobile] = useState(false);
   const claims = readClaims();
@@ -60,7 +64,7 @@ function ManagementDesk({ mode }: { mode: Mode }) {
     mode === "super" ? claims.role === "admin" : ["admin", "manager"].includes(claims.role ?? "");
   if (!allowed)
     return (
-      <AuthGate>
+      <AuthGate loginPath={loginPath}>
         <div className="tc-access-denied">
           <ShieldCheckIcon />
           <h1>Restricted workspace</h1>
@@ -78,6 +82,7 @@ function ManagementDesk({ mode }: { mode: Mode }) {
           ["members", "All members", UsersRoundIcon],
           ["moderation", "Trust & safety", ShieldCheckIcon],
           ["analytics", "Growth intelligence", BarChart3Icon],
+          ["audit", "Audit log", ListChecksIcon],
           ["settings", "Platform settings", Settings2Icon]
         ]
       : ([
@@ -90,7 +95,7 @@ function ManagementDesk({ mode }: { mode: Mode }) {
           ["moderation", "Content review", FlagIcon]
         ] as Array<[OpsPage, string, typeof CircleGaugeIcon]>);
   return (
-    <AuthGate>
+    <AuthGate loginPath={loginPath}>
       <div className={`tc-ops tc-ops-${mode}`}>
         <aside className={mobile ? "is-open" : ""}>
           <div className="tc-ops-brand">
@@ -132,7 +137,7 @@ function ManagementDesk({ mode }: { mode: Mode }) {
               title="Log out"
               onClick={async () => {
                 await logout();
-                await navigate({ to: "/login" });
+                await navigate({ to: loginPath });
               }}
               type="button"
             >
@@ -181,6 +186,7 @@ function ManagementDesk({ mode }: { mode: Mode }) {
 
 function renderOpsPage(page: OpsPage, mode: Mode) {
   if (page === "overview") return <OpsOverview mode={mode} />;
+  if (page === "audit") return <AuditLogWorkspace />;
   if (page === "leads")
     return (
       <DataWorkspace
@@ -200,25 +206,7 @@ function renderOpsPage(page: OpsPage, mode: Mode) {
         ]}
       />
     );
-  if (page === "verification")
-    return (
-      <DataWorkspace
-        title="Business verification"
-        copy="Review legal identity, facilities, certifications and export readiness."
-        stats={[
-          ["24", "Pending review"],
-          ["8", "Documents due"],
-          ["6", "Factory visits"],
-          ["94%", "Approval rate"]
-        ]}
-        rows={[
-          ["VR-9821", "Sri Kumaran Knits", "Manufacturer", "Documents received", "Today"],
-          ["VR-9820", "Blue Loom Exports", "Manufacturer", "Factory review", "Tomorrow"],
-          ["VR-9819", "Northstar Sourcing", "Buyer", "Compliance check", "2 days"],
-          ["VR-9818", "Aaraa Apparels", "Manufacturer", "Clarification", "3 days"]
-        ]}
-      />
-    );
+  if (page === "verification") return <BusinessVerificationReviewWorkspace />;
   if (page === "members")
     return (
       <DataWorkspace
@@ -231,9 +219,9 @@ function renderOpsPage(page: OpsPage, mode: Mode) {
           ["18", "Restricted"]
         ]}
         rows={[
-          ["MB-10248", "Aadhira Knits", "Supplier", "Verified", "Growth"],
-          ["MB-10247", "Nordic Basics AB", "Buyer", "Verified", "Enterprise"],
-          ["MB-10246", "Kongu Activewear", "Supplier", "Verified", "Growth"],
+          ["MB-10248", "Aadhira Knits", "Supplier", "Profile listed", "Growth"],
+          ["MB-10247", "Nordic Basics AB", "Buyer", "Profile listed", "Enterprise"],
+          ["MB-10246", "Kongu Activewear", "Supplier", "Profile listed", "Growth"],
           ["MB-10245", "Global Source Co", "Buyer", "Review", "Starter"]
         ]}
       />
@@ -399,7 +387,7 @@ function OpsOverview({ mode }: { mode: Mode }) {
               <h3>Health signals</h3>
             </div>
           </header>
-          <Health label="Verified supplier coverage" value="91%" />
+          <Health label="Published supplier coverage" value="91%" />
           <Health label="Requirements matched in 24h" value="86%" />
           <Health label="First-response SLA" value="94%" />
           <Health label="Member satisfaction" value="96%" />

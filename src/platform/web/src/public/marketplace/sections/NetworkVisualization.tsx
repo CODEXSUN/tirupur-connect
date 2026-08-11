@@ -25,8 +25,8 @@ export function NetworkVisualization() {
             </span>
           </h2>
           <p>
-            This isn&apos;t a directory. It&apos;s a global network linking verified
-            manufacturers with buyers across continents.
+            This isn&apos;t a static directory. It&apos;s a global network linking manufacturer
+            profiles with buyers across continents.
           </p>
         </SectionReveal>
         <div className="tc-network-canvas">
@@ -48,12 +48,7 @@ export function NetworkVisualization() {
                   r="1.2"
                   style={{ animationDelay: `${0.8 + i * 0.3}s` }}
                 />
-                <text
-                  className="tc-network-label"
-                  x={city.x}
-                  y={city.y - 3}
-                  textAnchor="middle"
-                >
+                <text className="tc-network-label" x={city.x} y={city.y - 3} textAnchor="middle">
                   {city.name}
                 </text>
               </g>

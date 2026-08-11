@@ -16,9 +16,7 @@ export function TrustWall() {
         <SectionReveal>
           <div className="tc-trust-header">
             <h2 className="tc-trust-title">Globally certified.</h2>
-            <p className="tc-trust-sub">
-              Every manufacturer meets international standards.
-            </p>
+            <p className="tc-trust-sub">Every manufacturer meets international standards.</p>
           </div>
         </SectionReveal>
         <div className="tc-trust-grid">

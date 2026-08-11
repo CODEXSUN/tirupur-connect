@@ -5,11 +5,16 @@ const root = resolve(import.meta.dirname, "..");
 const apiModules = resolve(root, "src/platform/api/src/modules");
 const webModules = resolve(root, "src/platform/web/src/modules");
 const allowed = new Set([
+  "audit-log",
+  "business-directory",
+  "business-verification",
   "category-media",
   "client-engagement",
   "connect-marketplace",
   "permission",
   "product-category",
+  "product-subcategory",
+  "product",
   "role",
   "role-permission",
   "search-alert",
@@ -30,7 +35,8 @@ for (const moduleRoot of [apiModules, webModules]) {
 }
 
 for (const name of [...allowed].filter(
-  (name) => !["category-media", "client-engagement", "connect-marketplace"].includes(name)
+  (name) =>
+    !["audit-log", "category-media", "client-engagement", "connect-marketplace"].includes(name)
 )) {
   if (!existsSync(join(apiModules, name, "index.ts")))
     failures.push(`API ${name}: missing index.ts`);
@@ -44,7 +50,13 @@ if (!existsSync(join(webModules, "client-engagement", "index.ts"))) {
   failures.push("Web client-engagement: missing index.ts");
 }
 
-const fullAsyncApiModules = ["search-alert", "sourcing-requirement", "supplier-contact-request"];
+const fullAsyncApiModules = [
+  "business-directory",
+  "business-verification",
+  "search-alert",
+  "sourcing-requirement",
+  "supplier-contact-request"
+];
 for (const name of fullAsyncApiModules) {
   for (const role of [
     "events",
@@ -65,6 +77,10 @@ for (const name of fullAsyncApiModules) {
 
 for (const name of [
   "product-category",
+  "product-subcategory",
+  "product",
+  "business-directory",
+  "business-verification",
   "search-alert",
   "sourcing-requirement",
   "supplier",

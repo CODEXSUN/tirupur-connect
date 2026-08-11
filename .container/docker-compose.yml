@@ -34,6 +34,7 @@ services:
       - "${TRADES_BIND_ADDRESS:-127.0.0.1}:${TRADES_API_HOST_PORT:-7320}:${TRADES_API_INTERNAL_PORT:-7320}"
     volumes:
       - ${TRADES_RUNTIME_ENV_FILE:-../.env}:/workspace/trades/.env:rw
+      - ../storage:/workspace/trades/storage
     networks: [trades]
     healthcheck:
       test:
@@ -68,6 +69,8 @@ services:
         condition: service_healthy
     ports:
       - "${TRADES_BIND_ADDRESS:-127.0.0.1}:${TRADES_WEB_HOST_PORT:-7330}:80"
+    volumes:
+      - ../storage/app/public:/usr/share/nginx/html/storage:ro
     networks: [trades]
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/health >/dev/null || exit 1"]

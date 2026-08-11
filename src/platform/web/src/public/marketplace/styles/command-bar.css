@@ -17,13 +17,16 @@
   border: 1px solid var(--tc-glass-border);
   border-radius: var(--radius-xl);
   box-shadow: var(--shadow-card);
-  transition: box-shadow var(--duration-normal) var(--ease-out-expo),
-              border-color var(--duration-normal) ease;
+  transition:
+    box-shadow var(--duration-normal) var(--ease-out-expo),
+    border-color var(--duration-normal) ease;
 }
 
 .tc-cmd-bar:focus-within {
   border-color: var(--tc-gold);
-  box-shadow: var(--shadow-elevated), 0 0 0 3px rgba(181, 138, 66, 0.08);
+  box-shadow:
+    var(--shadow-elevated),
+    0 0 0 3px rgba(181, 138, 66, 0.08);
 }
 
 .tc-cmd-icon {

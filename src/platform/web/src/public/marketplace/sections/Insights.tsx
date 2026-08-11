@@ -19,7 +19,9 @@ export function Insights() {
       <div className="tc-insights-inner">
         <SectionReveal>
           <div className="tc-insights-header">
-            <span className="tc-kicker" style={{ color: "var(--tc-gold)" }}>Insights</span>
+            <span className="tc-kicker" style={{ color: "var(--tc-gold)" }}>
+              Insights
+            </span>
             <h2>Industry intelligence.</h2>
           </div>
         </SectionReveal>

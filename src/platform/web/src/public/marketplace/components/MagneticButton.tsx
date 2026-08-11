@@ -28,7 +28,10 @@ export function MagneticButton({ children, className, strength = 0.3 }: Magnetic
       className={className}
       onMouseMove={handleMouse}
       onMouseLeave={reset}
-      style={{ transform: `translate(${position.x}px, ${position.y}px)`, transition: "transform 0.2s ease-out" }}
+      style={{
+        transform: `translate(${position.x}px, ${position.y}px)`,
+        transition: "transform 0.2s ease-out"
+      }}
     >
       {children}
     </div>

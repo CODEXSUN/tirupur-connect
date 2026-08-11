@@ -18,7 +18,13 @@ const apps = {
     envKey: "PLATFORM_API_PORT",
     host: "127.0.0.1",
     command: process.execPath,
-    args: [nodePackageBin("tsx", "dist/cli.mjs"), "watch", "src/server.ts"]
+    args: [
+      nodePackageBin("tsx", "dist/cli.mjs"),
+      "watch",
+      "--include",
+      "../../../.env",
+      "src/server.ts"
+    ]
   },
   "platform-web": {
     displayName: "web",
@@ -284,6 +290,8 @@ async function waitForPlatformApi(apiUrl) {
   const healthUrl = `${rawUrl.replace(/\/$/u, "")}/health`;
   const startedAt = Date.now();
   let lastStatus = "not reachable";
+  let consecutiveUnhealthyResponses = 0;
+  let lastHealthDetails = "";
 
   console.log(`\n  - Waiting for Platform API at ${healthUrl}`);
   while (Date.now() - startedAt < 90_000) {
@@ -294,7 +302,16 @@ async function waitForPlatformApi(apiUrl) {
         console.log("  ok Platform API is ready");
         return;
       }
+      consecutiveUnhealthyResponses += 1;
+      lastHealthDetails = await readableHealthDetails(response);
+      if (consecutiveUnhealthyResponses >= 5) {
+        console.error(`  x Platform API is running but unhealthy: ${lastStatus}`);
+        if (lastHealthDetails) console.error(`  x ${lastHealthDetails}`);
+        console.error("  x Fix the reported dependency before starting the web application.\n");
+        process.exit(1);
+      }
     } catch (error) {
+      consecutiveUnhealthyResponses = 0;
       lastStatus = error instanceof Error ? error.message : String(error);
     }
 
@@ -304,6 +321,21 @@ async function waitForPlatformApi(apiUrl) {
   console.error(`  x Platform API did not become healthy: ${lastStatus}`);
   console.error("  x Start it separately with: npm run dev:api\n");
   process.exit(1);
+}
+
+async function readableHealthDetails(response) {
+  try {
+    const payload = await response.json();
+    const checks = payload?.data?.checks ?? payload?.checks;
+    if (!checks || typeof checks !== "object") return "";
+
+    return Object.entries(checks)
+      .filter(([, result]) => result?.status === "down")
+      .map(([name, result]) => `${name}: ${result?.details?.reason ?? "health check failed"}`)
+      .join("; ");
+  } catch {
+    return "";
+  }
 }
 
 function getPidsOnPort(port) {

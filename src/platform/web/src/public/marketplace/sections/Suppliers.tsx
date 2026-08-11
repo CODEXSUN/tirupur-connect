@@ -46,7 +46,7 @@ export function Suppliers() {
       <SectionReveal>
         <div className="tc-suppliers-header">
           <div>
-            <span className="tc-kicker">Verified in Tirupur</span>
+            <span className="tc-kicker">Made in Tirupur</span>
             <h2 className="tc-suppliers-title">
               Meet export-ready
               <br />
@@ -64,7 +64,7 @@ export function Suppliers() {
             <article className="tc-supplier-card" style={{ width: 340, flexShrink: 0 }}>
               <div className="tc-supplier-cover">
                 <span className="tc-supplier-initials">{s.initials}</span>
-                <span className="tc-supplier-badge">✓ Verified</span>
+                <span className="tc-supplier-badge">Profile listed</span>
               </div>
               <div className="tc-supplier-body">
                 <h3 className="tc-supplier-name">{s.name}</h3>
@@ -89,7 +89,9 @@ export function Suppliers() {
                 </div>
                 <div className="tc-supplier-certs">
                   {s.certs.map((c) => (
-                    <span className="tc-supplier-cert" key={c}>{c}</span>
+                    <span className="tc-supplier-cert" key={c}>
+                      {c}
+                    </span>
                   ))}
                 </div>
                 <div className="tc-supplier-foot">

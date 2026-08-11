@@ -16,7 +16,7 @@ const body = z
     phone: z.string().trim().min(6).max(80),
     product: z.string().optional(),
     quantity: z.string().optional(),
-    supplierUuid: z.string().length(8),
+    supplierUuid: z.string().uuid(),
     targetMarket: z.string().optional()
   })
   .strict();

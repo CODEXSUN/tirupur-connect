@@ -3604,6 +3604,23 @@
 .tc-section-heading {
   max-width: 720px;
 }
+.tc-section-heading-action {
+  align-items: center;
+  display: flex;
+  gap: 24px;
+  justify-content: space-between;
+  max-width: none;
+  width: 100%;
+}
+.tc-section-heading-action h1 {
+  font-size: 28px;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  margin: 0 0 7px;
+}
+.tc-section-heading-action .tc-primary {
+  flex-shrink: 0;
+}
 .tc-section-heading > span {
   color: #08776d;
   font-size: 11px;

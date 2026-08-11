@@ -1,0 +1,10 @@
+.git
+.idea
+.codex
+.agents
+node_modules
+dist
+storage
+src/platform/web/public/storage
+.container/backups
+*.log

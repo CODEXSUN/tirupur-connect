@@ -3,16 +3,66 @@ import { ArrowRightIcon } from "lucide-react";
 import { SectionReveal } from "../components/SectionReveal";
 
 const enquiries = [
-  { city: "Berlin, Germany", req: "24,000 GOTS organic cotton T-shirts", meta: "Delivery · November", time: "NOW" },
-  { city: "Dubai, UAE", req: "8,500 premium corporate polo shirts", meta: "Quotes close · 4 days", time: "2m ago" },
-  { city: "Stockholm, Sweden", req: "Sustainable knitted basics for retail", meta: "Private label · EU", time: "5m ago" },
-  { city: "Melbourne, Australia", req: "12,000-piece kidswear collection", meta: "Sampling · October", time: "8m ago" },
-  { city: "Toronto, Canada", req: "Organic cotton babywear programme", meta: "Long-term sourcing", time: "12m ago" },
-  { city: "Milan, Italy", req: "18,000 pcs performance sportswear", meta: "Urgent · Q4 delivery", time: "NOW" },
-  { city: "London, UK", req: "6,500 luxury loungewear sets", meta: "Private label · EU", time: "3m ago" },
-  { city: "Tokyo, Japan", req: "3,200 premium innerwear bundles", meta: "Seasonal · Spring", time: "7m ago" },
-  { city: "New York, USA", req: "15,000 activewear pieces", meta: "Bulk order · November", time: "1m ago" },
-  { city: "Sydney, Australia", req: "5,000 kids' swimwear collection", meta: "Sampling · October", time: "4m ago" }
+  {
+    city: "Berlin, Germany",
+    req: "24,000 GOTS organic cotton T-shirts",
+    meta: "Delivery · November",
+    time: "NOW"
+  },
+  {
+    city: "Dubai, UAE",
+    req: "8,500 premium corporate polo shirts",
+    meta: "Quotes close · 4 days",
+    time: "2m ago"
+  },
+  {
+    city: "Stockholm, Sweden",
+    req: "Sustainable knitted basics for retail",
+    meta: "Private label · EU",
+    time: "5m ago"
+  },
+  {
+    city: "Melbourne, Australia",
+    req: "12,000-piece kidswear collection",
+    meta: "Sampling · October",
+    time: "8m ago"
+  },
+  {
+    city: "Toronto, Canada",
+    req: "Organic cotton babywear programme",
+    meta: "Long-term sourcing",
+    time: "12m ago"
+  },
+  {
+    city: "Milan, Italy",
+    req: "18,000 pcs performance sportswear",
+    meta: "Urgent · Q4 delivery",
+    time: "NOW"
+  },
+  {
+    city: "London, UK",
+    req: "6,500 luxury loungewear sets",
+    meta: "Private label · EU",
+    time: "3m ago"
+  },
+  {
+    city: "Tokyo, Japan",
+    req: "3,200 premium innerwear bundles",
+    meta: "Seasonal · Spring",
+    time: "7m ago"
+  },
+  {
+    city: "New York, USA",
+    req: "15,000 activewear pieces",
+    meta: "Bulk order · November",
+    time: "1m ago"
+  },
+  {
+    city: "Sydney, Australia",
+    req: "5,000 kids' swimwear collection",
+    meta: "Sampling · October",
+    time: "4m ago"
+  }
 ];
 
 export function LiveFeed() {

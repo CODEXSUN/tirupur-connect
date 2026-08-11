@@ -13,17 +13,24 @@ import {
   getToken,
   hasSessionExpiredWarning,
   login,
-  redirectToLoginForExpiredSession,
   tokenIsCurrent
 } from "../../shared/api/platform-api";
 import { applicationEntryPath } from "../../desks/app/app-shell-access";
 import { ConnectAuthLayout } from "./ConnectAuthLayout";
 
 export function LoginPage() {
-  return <LoginSurface />;
+  return <LoginSurface targetPath={applicationEntryPath()} title="Tirupur Connect Login" />;
 }
 
-function LoginSurface() {
+export function AdminLoginPage() {
+  return <LoginSurface targetPath="/backoffice" title="Back Office Login" />;
+}
+
+export function SuperAdminLoginPage() {
+  return <LoginSurface targetPath="/sa" title="Super Admin Login" />;
+}
+
+function LoginSurface({ targetPath, title }: { targetPath: string; title: string }) {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,10 +48,6 @@ function LoginSurface() {
   useEffect(() => {
     const token = getToken();
     if (!tokenIsCurrent(token)) {
-      if (token) {
-        redirectToLoginForExpiredSession();
-        return;
-      }
       clearToken();
       setSessionChecked(true);
       return;
@@ -54,7 +57,7 @@ function LoginSurface() {
       .then((session) => {
         if (cancelled) return;
         if (session.authenticated) {
-          void navigate({ replace: true, to: applicationEntryPath() });
+          void navigate({ replace: true, to: targetPath });
           return;
         }
         clearToken();
@@ -68,13 +71,13 @@ function LoginSurface() {
     return () => {
       cancelled = true;
     };
-  }, [navigate]);
+  }, [navigate, targetPath]);
 
   useEffect(() => {
     if (
       !sessionChecked ||
       !import.meta.env.DEV ||
-      import.meta.env.VITE_DEV_AUTO_LOGIN !== "1" ||
+      __DEV_AUTO_LOGIN__ !== "1" ||
       autoLoginStarted.current
     ) {
       return;
@@ -84,11 +87,11 @@ function LoginSurface() {
     void developmentLogin()
       .then((result) => {
         if (result.success) {
-          void navigate({ replace: true, to: applicationEntryPath() });
+          void navigate({ replace: true, to: targetPath });
         } else setMessage(result.error.message);
       })
       .finally(() => setLoading(false));
-  }, [navigate, sessionChecked]);
+  }, [navigate, sessionChecked, targetPath]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -96,7 +99,7 @@ function LoginSurface() {
     setMessage("");
     const result = await login({ email, password });
     if (result.success) {
-      void navigate({ replace: true, to: applicationEntryPath() });
+      void navigate({ replace: true, to: targetPath });
     } else setMessage(result.error.message);
     setLoading(false);
   }
@@ -139,5 +142,5 @@ function LoginSurface() {
     </form>
   );
 
-  return <ConnectAuthLayout title="Tirupur Connect Login">{form}</ConnectAuthLayout>;
+  return <ConnectAuthLayout title={title}>{form}</ConnectAuthLayout>;
 }

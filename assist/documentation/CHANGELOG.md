@@ -1,15 +1,42 @@
 # Changelog
 
-Current version: 1.0.22
-Release tag: v-1.0.22
-Changelog label: v 1.0.22
+Current version: 1.0.23
+Release tag: v-1.0.23
+Changelog label: v 1.0.23
 
-## Unreleased - Trades conversion
+## v-1.0.23
 
-- Renamed the standalone application and deployment surface to Trades.
-- Retained Platform local users, roles, permissions, and assignments.
-- Composed Deposit, Payment, Bank Account, and Commission from migration through UI.
-- Removed the copied external sales and identity integration features.
+### [v 1.0.23] 2026-08-11 10:48 am - B2B foundation, catalog drill-down and media storage
+
+#### Database Changes
+
+- Database update: Yes (manual).
+- Added module-owned migrations and repeatable seed data for Audit Log, Business
+  Directory, Business Verification, product subcategories, and products.
+- Added persisted business evidence and verification-decision records so the UI
+  no longer relies on unsupported verification labels.
+- Added category-to-subcategory and subcategory-to-product relationships, including
+  product price ranges, without composing retired Trades modules.
+
+#### App Codebase Changes
+
+- Bumped workspace version to 1.0.23.
+- Added independent API and web owners for Audit Log, Business Directory, Business
+  Verification, product subcategories, and products, with repositories, services,
+  routes, events, workers, and E2E coverage at their owning boundaries.
+- Completed the category to subcategory to product drill-down, including separate
+  list and upsert pages, card navigation, actions, and client data-entry flows.
+- Moved catalog uploads to root-owned `storage/app/public/catalog` collections,
+  exposed them through `/storage/catalog`, and bound persistent storage into local
+  and Docker web runtimes without copying uploads into build output.
+- Updated local and container startup so MariaDB remains authoritative, the outbox
+  remains the durable queue, and Redis can be disabled for local development.
+- Aligned `github:now`, version bumping, changelog parsing, and version validation
+  with the reviewed CXApp release-helper pattern and retained interactive approval
+  before pull, stage, commit, or push.
+- Reworked the public marketplace, client portal navigation, supplier discovery,
+  supplier profiles, enquiries, requirements, saved items, and development login
+  bridges for the Tirupur Connect B2B workflow.
 
 ## v-1.0.22
 

@@ -14,6 +14,12 @@ export type SupplierRecord = {
   specialty: string;
   status: "active" | "suspended";
   uuid: string;
+  verificationState:
+    | "unverified"
+    | "basic_verified"
+    | "business_verified"
+    | "capability_verified"
+    | "fully_verified";
 };
 export type SupplierFilters = {
   capability: string;
@@ -22,6 +28,6 @@ export type SupplierFilters = {
   query: string;
 };
 export const supplierFrontendExemptions = {
-  form: "The verified client directory is read-only; mutations belong to back-office supplier onboarding.",
+  form: "Business Directory owns supplier profile mutations.",
   schema: "Only executable directory filter validation is owned here."
 } as const;

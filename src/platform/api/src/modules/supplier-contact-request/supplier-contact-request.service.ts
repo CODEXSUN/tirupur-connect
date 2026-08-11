@@ -1,6 +1,6 @@
 import { AppError } from "@codexsun/framework/errors";
-import { sql } from "kysely";
 import type { TradesModuleContext } from "../../request-context.js";
+import { BusinessDirectoryAccess } from "../business-directory/index.js";
 import { supplierContactRequestedEvent } from "./supplier-contact-request.events.js";
 import { SupplierContactRequestRepository } from "./supplier-contact-request.repository.js";
 import type { SupplierContactRequestInput } from "./supplier-contact-request.types.js";
@@ -12,12 +12,10 @@ export class SupplierContactRequestService {
   async create(input: SupplierContactRequestInput) {
     await this.context.authorize("b2b.supplier-contact.create");
     validate(input);
-    const supplier = await sql<{
-      uuid: string;
-    }>`SELECT uuid FROM b2b_suppliers WHERE uuid=${input.supplierUuid} AND status='active' LIMIT 1`.execute(
-      this.context.database
+    const supplier = await new BusinessDirectoryAccess(this.context.database).publishedSupplier(
+      input.supplierUuid
     );
-    if (!supplier.rows[0]) throw AppError.validation("Select an active verified supplier.");
+    if (!supplier) throw AppError.validation("Select a published supplier business.");
     const record = await this.repository.create(
       input,
       this.context.actorEmail,

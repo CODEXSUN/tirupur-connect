@@ -144,7 +144,7 @@ function Messages() {
             <div>
               <strong>{contacts[selected]?.[0]}</strong>
               <small>
-                <BadgeCheckIcon /> Verified buyer · Stockholm, Sweden
+                <BadgeCheckIcon /> Buyer profile · Stockholm, Sweden
               </small>
             </div>
             <button type="button">View profile</button>
@@ -273,7 +273,7 @@ function Company() {
             <div>
               <h2>Aadhira Knits Private Limited</h2>
               <i>
-                <BadgeCheckIcon /> Verified manufacturer
+                <BadgeCheckIcon /> Manufacturer profile
               </i>
             </div>
             <p>Organic cotton essentials · Tirupur, Tamil Nadu</p>
@@ -428,7 +428,7 @@ function Saved() {
                 </h3>
                 <p>{supplier.copy}</p>
                 <small>
-                  <StarIcon /> {supplier.rating} · Verified export manufacturer
+                  <StarIcon /> {supplier.rating} · Export manufacturer profile
                 </small>
               </div>
               <div className="tc-saved-actions">

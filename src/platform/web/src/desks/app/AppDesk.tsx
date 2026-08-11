@@ -66,6 +66,16 @@ const UserProfileWorkspace = lazy(() =>
     default: module.UserProfileWorkspace
   }))
 );
+const BusinessDirectory = lazy(() =>
+  import("../../modules/business-directory").then((module) => ({
+    default: module.BusinessDirectoryWorkspace
+  }))
+);
+const BusinessVerification = lazy(() =>
+  import("../../modules/business-verification").then((module) => ({
+    default: module.BusinessVerificationWorkspace
+  }))
+);
 
 type Page =
   | "connect.overview"
@@ -77,6 +87,7 @@ type Page =
   | "connect.messages"
   | "connect.events"
   | "connect.company"
+  | "connect.verification"
   | "connect.saved"
   | "identity.users"
   | "identity.roles"
@@ -182,15 +193,7 @@ export function AppDesk() {
 }
 
 function renderPage(page: Page, actorEmail: string) {
-  if (
-    [
-      "connect.leads",
-      "connect.messages",
-      "connect.events",
-      "connect.company",
-      "connect.saved"
-    ].includes(page)
-  )
+  if (["connect.leads", "connect.messages", "connect.events", "connect.saved"].includes(page))
     return (
       <Engagement
         view={page.split(".")[1] as "leads" | "messages" | "events" | "company" | "saved"}
@@ -199,6 +202,8 @@ function renderPage(page: Page, actorEmail: string) {
   if (page === "connect.requirements") return <SourcingRequirements />;
   if (page === "connect.suppliers") return <Suppliers />;
   if (page === "connect.categories") return <ProductCategories />;
+  if (page === "connect.company") return <BusinessDirectory />;
+  if (page === "connect.verification") return <BusinessVerification />;
   if (page.startsWith("connect."))
     return (
       <Marketplace
@@ -254,7 +259,10 @@ function buildMenu(
       {
         icon: Building2Icon,
         isActive: true,
-        items: [item("Company profile", "connect.company", Building2Icon)],
+        items: [
+          item("Company profile", "connect.company", Building2Icon),
+          item("Verification", "connect.verification", ShieldCheckIcon)
+        ],
         title: "Presence"
       }
     ];
@@ -289,6 +297,7 @@ function pageFromPath(pathname: string): Page {
     "connect.messages",
     "connect.events",
     "connect.company",
+    "connect.verification",
     "connect.saved",
     "identity.users",
     "identity.roles",
@@ -303,13 +312,14 @@ function titleFor(page: Page) {
   const labels: Partial<Record<Page, string>> = {
     "connect.overview": "Marketplace",
     "connect.categories": "Product Categories",
-    "connect.suppliers": "Verified Suppliers",
+    "connect.suppliers": "Supplier Directory",
     "connect.requirements": "Buyer Requirements",
     "connect.orders": "Orders",
     "connect.leads": "Leads & Opportunities",
     "connect.messages": "Messages",
     "connect.events": "Events",
     "connect.company": "Company Profile",
+    "connect.verification": "Business Verification",
     "connect.saved": "Saved & Alerts"
   };
   return labels[page] ?? page.split(".").at(-1)!.replaceAll("-", " ");

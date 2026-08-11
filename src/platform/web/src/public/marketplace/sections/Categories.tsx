@@ -2,12 +2,42 @@ import { ArrowRightIcon, ChevronRightIcon } from "lucide-react";
 import { SectionReveal } from "../components/SectionReveal";
 
 const categories = [
-  { name: "T-Shirts & Polos", count: "2,480 products", size: "lg", img: "/images/categories/tshirts-polos.jpg" },
-  { name: "Kids & Babywear", count: "1,320 products", size: "normal", img: "/images/categories/kids-babywear.jpg" },
-  { name: "Activewear", count: "980 products", size: "tall", img: "/images/categories/activewear.jpg" },
-  { name: "Innerwear", count: "740 products", size: "normal", img: "/images/categories/innerwear.jpg" },
-  { name: "Night & Loungewear", count: "620 products", size: "wide", img: "/images/categories/night-loungewear.jpg" },
-  { name: "Knitted Fabrics", count: "1,860 products", size: "normal", img: "/images/categories/knitted-fabrics.jpg" }
+  {
+    name: "T-Shirts & Polos",
+    count: "2,480 products",
+    size: "lg",
+    img: "/images/categories/tshirts-polos.jpg"
+  },
+  {
+    name: "Kids & Babywear",
+    count: "1,320 products",
+    size: "normal",
+    img: "/images/categories/kids-babywear.jpg"
+  },
+  {
+    name: "Activewear",
+    count: "980 products",
+    size: "tall",
+    img: "/images/categories/activewear.jpg"
+  },
+  {
+    name: "Innerwear",
+    count: "740 products",
+    size: "normal",
+    img: "/images/categories/innerwear.jpg"
+  },
+  {
+    name: "Night & Loungewear",
+    count: "620 products",
+    size: "wide",
+    img: "/images/categories/night-loungewear.jpg"
+  },
+  {
+    name: "Knitted Fabrics",
+    count: "1,860 products",
+    size: "normal",
+    img: "/images/categories/knitted-fabrics.jpg"
+  }
 ];
 
 export function Categories() {
